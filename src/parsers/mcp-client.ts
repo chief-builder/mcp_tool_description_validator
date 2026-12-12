@@ -26,12 +26,12 @@ const MODERN_PROTOCOL_VERSION: MCPSpecVersion = DEFAULT_MCP_SPEC_VERSION;
 const HEADER_MISMATCH_CODE = -32020;
 const UNSUPPORTED_PROTOCOL_VERSION_CODE = -32022;
 
-/** Default per-operation timeout for live discovery, in milliseconds. */
+/** Default discovery timeout (modern total, legacy per operation), in milliseconds. */
 export const DEFAULT_DISCOVERY_TIMEOUT_MS = 30_000;
 /** Maximum tools/list pages followed before discovery is aborted. */
 export const MAX_DISCOVERY_PAGES = 100;
 /** Maximum size of a single HTTP discovery response body, in bytes. */
-export const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
+export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 /** Maximum characters of server output quoted in error messages. */
 const MAX_QUOTED_OUTPUT = 2000;
 
@@ -47,6 +47,20 @@ function tooManyPagesError(): Error {
   return new Error(
     `MCP tools/list pagination exceeded ${MAX_DISCOVERY_PAGES} pages; aborting discovery`
   );
+}
+
+// Shared by all three discovery paths. Reject a cycle before requesting it again.
+const MAX_DISCOVERY_TOOLS = 10000;
+function paginationGuard() {
+  const seen = new Set<string>();
+  return (total: number, next?: string) => {
+    if (total > MAX_DISCOVERY_TOOLS)
+      throw new Error('MCP discovery exceeded 10000 tools');
+    if (next === undefined) return;
+    if (seen.has(next))
+      throw new Error('MCP discovery repeated a pagination cursor');
+    seen.add(next);
+  };
 }
 
 /** Read a response body as text, refusing bodies over MAX_RESPONSE_BYTES. */
@@ -141,7 +155,7 @@ export interface MCPConnection {
 export interface ServerConfig {
   /** Server URL (http/https) or command to execute (for stdio) */
   server: string;
-  /** Optional per-operation timeout in milliseconds (default: 30000) */
+  /** Optional timeout (modern total, legacy per operation) in milliseconds (default: 30000) */
   timeout?: number;
   /** Protocol revision used to retrieve tools (default: legacy 2025-11-25). */
   specVersion?: MCPSpecVersion;
@@ -370,6 +384,7 @@ function toServerToolDefinition(
     description: raw.description as ToolDefinition['description'],
     icons: raw.icons as ToolDefinition['icons'],
     inputSchema: raw.inputSchema as Record<string, unknown>,
+    execution: raw.execution,
     outputSchema: raw.outputSchema as ToolDefinition['outputSchema'],
     _meta: raw._meta as ToolDefinition['_meta'],
     annotations: annotations as ToolDefinition['annotations'],
@@ -382,9 +397,11 @@ async function fetchModernToolsOverHttp(
   timeout: number
 ): Promise<ToolDefinition[]> {
   const tools: Record<string, unknown>[] = [];
+  const checkPage = paginationGuard();
   let cursor: string | undefined;
   let cacheScope: ModernToolsPage['cacheScope'] | undefined;
   let id = 1;
+  const signal = AbortSignal.timeout(timeout);
 
   do {
     if (id > MAX_DISCOVERY_PAGES) throw tooManyPagesError();
@@ -397,7 +414,7 @@ async function fetchModernToolsOverHttp(
         'Mcp-Method': 'tools/list',
       },
       body: JSON.stringify(modernListToolsRequest(id, cursor)),
-      signal: AbortSignal.timeout(timeout),
+      signal,
       // Never replay the request (and its headers) to a redirect target.
       redirect: 'error',
     });
@@ -451,6 +468,7 @@ async function fetchModernToolsOverHttp(
       );
     }
     cacheScope = page.cacheScope;
+    checkPage(tools.length + page.tools.length, page.nextCursor);
     tools.push(...page.tools);
     cursor = page.nextCursor;
     id++;
@@ -479,6 +497,7 @@ async function fetchModernToolsOverStdio(
     let settled = false;
     let requestId = 1;
     const tools: Record<string, unknown>[] = [];
+    const checkPage = paginationGuard();
     let cacheScope: ModernToolsPage['cacheScope'] | undefined;
 
     const finish = (action: () => void): void => {
@@ -501,6 +520,7 @@ async function fetchModernToolsOverStdio(
           );
         }
         cacheScope = page.cacheScope;
+        checkPage(tools.length + page.tools.length, page.nextCursor);
         tools.push(...page.tools);
         if (page.nextCursor !== undefined) {
           if (requestId >= MAX_DISCOVERY_PAGES) throw tooManyPagesError();
@@ -531,7 +551,21 @@ async function fetchModernToolsOverStdio(
     child.on('error', (error) => finish(() => reject(error)));
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
+    child.stdin.on('error', (error) => finish(() => reject(error)));
+    let frameBytes = 0;
     child.stdout.on('data', (chunk: string) => {
+      if (settled) return;
+      // Count only newly arrived bytes, including fragmented records.
+      const segments = chunk.split('\n');
+      for (const [i, segment] of segments.entries()) {
+        frameBytes = (i === 0 ? frameBytes : 0) + Buffer.byteLength(segment);
+        if (frameBytes > MAX_RESPONSE_BYTES) {
+          finish(() =>
+            reject(new Error('MCP discovery frame exceeds byte limit'))
+          );
+          return;
+        }
+      }
       stdoutBuffer += chunk;
       let newlineIndex = stdoutBuffer.indexOf('\n');
       while (newlineIndex !== -1 && !settled) {
@@ -659,6 +693,7 @@ export async function getToolDefinitions(
   timeout: number = DEFAULT_DISCOVERY_TIMEOUT_MS
 ): Promise<ToolDefinition[]> {
   const tools: Record<string, unknown>[] = [];
+  const checkPage = paginationGuard();
   let cursor: string | undefined;
   let pages = 0;
 
@@ -668,6 +703,7 @@ export async function getToolDefinitions(
       cursor !== undefined ? { cursor } : undefined,
       { timeout }
     );
+    checkPage(tools.length + response.tools.length, response.nextCursor);
     tools.push(...(response.tools as Record<string, unknown>[]));
     cursor = response.nextCursor;
   } while (cursor !== undefined);

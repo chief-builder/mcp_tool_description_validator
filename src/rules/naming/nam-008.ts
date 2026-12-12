@@ -66,7 +66,7 @@ const rule: Rule = {
     }
 
     // Emit at most one finding per run, on the first tool only.
-    if (ctx.allTools.indexOf(tool) !== 0) {
+    if ((ctx.toolIndex ?? ctx.allTools.indexOf(tool)) !== 0) {
       return issues;
     }
 

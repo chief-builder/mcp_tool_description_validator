@@ -176,7 +176,7 @@ const SIDE_EFFECT_DESCRIPTION_PATTERNS = [
 // "deletes", "removal", "permanently", "destructive" all match) plus
 // the "cannot be undone" phrase.
 const DESTRUCTIVE_WARNING_PATTERN =
-  /\b(?:destruct|delet|remov|destroy|permanent|irreversibl)|\bcannot\s+be\s+undone\b/i;
+  /\b(?:destruct|delet|remov|destroy|purg|permanent|irreversibl)|\bcannot\s+be\s+undone\b/i;
 
 function toolNameSuggestsSideEffects(toolName: string): boolean {
   // Match keywords only as whole tokens of the name, so "settings_list",
@@ -211,7 +211,14 @@ const rule: Rule = {
     // Check if tool name suggests it has side effects
     if (toolNameSuggestsSideEffects(tool.name)) {
       // Check if description mentions the side effects
-      if (!descriptionMentionsSideEffects(tool.description)) {
+      const deletion = tokenizeIdentifier(tool.name).some((v) =>
+        ['delete', 'remove', 'destroy', 'purge'].includes(v)
+      );
+      if (
+        deletion
+          ? !DESTRUCTIVE_WARNING_PATTERN.test(tool.description)
+          : !descriptionMentionsSideEffects(tool.description)
+      ) {
         issues.push({
           id: this.id,
           category: this.category,

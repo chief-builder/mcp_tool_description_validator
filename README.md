@@ -101,8 +101,9 @@ pagination, validates JSON-RPC 2.0 envelopes and response IDs, requires valid
 `ttlMs` and `cacheScope` hints on every page, and preserves structured protocol
 errors (`HeaderMismatchError`, `UnsupportedProtocolVersionError`). The
 2025-11-25 path uses the official SDK's initialization flow. Discovery is
-bounded: per-operation timeout (default 30 s), at most 100 pages, 10 MiB per
-HTTP response, and no HTTP redirects. The validator only lists tools: it never
+bounded to 100 pages and 10,000 tools. Modern discovery limits each HTTP
+response or stdio frame to 8 MiB and uses a total timeout (default 30 s).
+Legacy discovery applies the timeout per operation. Modern HTTP rejects redirects. The validator only lists tools: it never
 calls `tools/call` or `server/discover`.
 
 ## Usage
@@ -156,7 +157,7 @@ mcp-validate serve --port 8080
 | `--spec-version <version>` | MCP revision to validate against: `2026-07-28` (default) or `2025-11-25` |
 | `--discovery-spec-version <version>` | MCP revision used for live discovery; defaults to `--spec-version` |
 | `--profile <profile>` | `governance` (default, strict policy) or `compliance` (non-specification errors become warnings) |
-| `--timeout <ms>` | Live discovery timeout per operation (default 30000) |
+| `--timeout <ms>` | Live discovery timeout, modern total or legacy per operation (default 30000) |
 | `--llm` | Enable LLM-assisted analysis |
 | `--llm-provider <provider>` | `anthropic` (default), `openai`, or `ollama` |
 | `-v, --verbose` | Show suggestions and LLM detail |
@@ -411,3 +412,9 @@ Pre-1.0 (version 0.2.0); the API and rule set may change. See
 ## License
 
 [MIT](LICENSE)
+
+## Unreleased assessment changes
+
+See the [assessment and release roadmap](docs/assessment/ROADMAP.md) for the
+migration guide, evidence and proposed release gates. Run `npm run assess`
+from a source checkout to build and replay the public checks.

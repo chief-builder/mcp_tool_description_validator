@@ -165,14 +165,21 @@ export function formatHumanOutput(
   lines.push('');
 
   // Maturity assessment
-  const maturityColor = getMaturityColor(result.summary.maturityLevel, c);
-  const maturityDescription = getMaturityDescription(
-    result.summary.maturityLevel
-  );
-  lines.push(
-    `Maturity: ${maturityColor(result.summary.maturityLevel.toUpperCase())} (${result.summary.maturityScore}/100)`
-  );
-  lines.push(`  ${c.gray(maturityDescription)}`);
+  if (
+    result.summary.maturityScore === null ||
+    result.summary.maturityLevel === null
+  ) {
+    lines.push('Maturity: unavailable (no tools evaluated)');
+  } else {
+    const maturityColor = getMaturityColor(result.summary.maturityLevel, c);
+    const maturityDescription = getMaturityDescription(
+      result.summary.maturityLevel
+    );
+    lines.push(
+      `Maturity: ${maturityColor(result.summary.maturityLevel.toUpperCase())} (${result.summary.maturityScore}/100)`
+    );
+    lines.push(`  ${c.gray(maturityDescription)}`);
+  }
   lines.push('');
 
   if (result.metadata.llmAnalysisError) {
@@ -194,9 +201,16 @@ function pushStatus(
   c: typeof chalk
 ): void {
   lines.push(
-    result.compliant === false
-      ? c.red('MCP specification compliance failed.')
-      : c.green('MCP specification compliance passed.')
+    result.specificationStatus === 'incomplete'
+      ? c.yellow(
+          'MCP specification compliance incomplete.' +
+            (result.skippedSpecificationRules?.length
+              ? ' Skipped: ' + result.skippedSpecificationRules.join(', ')
+              : '')
+        )
+      : result.compliant === false
+        ? c.red('MCP specification compliance failed.')
+        : c.green('MCP specification compliance passed.')
   );
   if (result.valid) {
     lines.push(c.green('Governance threshold passed.'));

@@ -146,9 +146,15 @@ function parseAnalysisResponse(text: string): LLMAnalysisResult {
   return {
     clarity_score: clampScore(result.clarity_score),
     completeness_score: clampScore(result.completeness_score),
-    ambiguities: Array.isArray(result.ambiguities) ? result.ambiguities : [],
-    conflicts: Array.isArray(result.conflicts) ? result.conflicts : [],
-    suggestions: Array.isArray(result.suggestions) ? result.suggestions : [],
+    ambiguities: Array.isArray(result.ambiguities)
+      ? result.ambiguities.filter((v): v is string => typeof v === 'string')
+      : [],
+    conflicts: Array.isArray(result.conflicts)
+      ? result.conflicts.filter((v): v is string => typeof v === 'string')
+      : [],
+    suggestions: Array.isArray(result.suggestions)
+      ? result.suggestions.filter((v): v is string => typeof v === 'string')
+      : [],
   };
 }
 
@@ -226,6 +232,9 @@ export async function analyzeTools(
   tools: ToolDefinition[],
   options: AnalyzeOptions
 ): Promise<Map<string, LLMAnalysisResult>> {
+  // Public output is keyed by name. Prevent ambiguous attribution before any provider call.
+  if (new Set(tools.map((t) => t.name)).size !== tools.length)
+    throw new Error('Duplicate tool names prevent unambiguous LLM analysis');
   const results = new Map<string, LLMAnalysisResult>();
 
   for (const tool of tools) {
