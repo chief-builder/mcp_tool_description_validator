@@ -105,5 +105,14 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/chief-builder/mcp_tool_description_validator.git"
+  },
+  "overrides": {
+    "@modelcontextprotocol/server-filesystem": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "tsup": {
+      "esbuild": "^0.28.2"
+    }
   }
 }
