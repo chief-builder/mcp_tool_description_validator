@@ -1,5 +1,5 @@
 {
-  "source": "5e861629002d35ee2f84efca5b176610364b1b2f",
+  "source": "b0c82d51fa40bce8f3136f19394caed0d2940b97",
   "baseline": "6759911f0728772223772259a06deb799942c21c",
   "platform": "macOS arm64",
   "node": "v24.15.0",
@@ -7,10 +7,10 @@
   "package": {
     "version": "0.3.0",
     "name": "mcp-tool-description-validator-0.3.0.tgz",
-    "bytes": 229048,
-    "files": 38,
-    "sha256": "a52dc23205749d01eeaec97514ce9b35877eb5a3425c8bd6b3bb1e5d9e755b59",
-    "integrity": "sha512-z4NnYzccWTWcrHp/t9EOJNfK8mTEZ9Ytaz8sMAo7pmCDERjikWoMLQJzEHzQjj58nslKh3SR+SiINjC+2UUU4g=="
+    "bytes": 230356,
+    "files": 39,
+    "sha256": "16ed6da02d5e74d1d34bab615e96331859038ffbb9d7ff075aedbd34853ef885",
+    "integrity": "sha512-SxU5x/oHEBwcz4OxAxzm1xwQ++ZDK5SJTgHc793jtg1GK1i5nVCOVKfSK/gWaNd6FLtRDOf5UBnuWCiz4rTSAg=="
   },
   "tests": 1098,
   "testFiles": 74,
@@ -53,11 +53,11 @@
       "N05": "pass",
       "N10": "pass"
     },
-    "samples": [2.06, 2.04, 2.28, 1.69, 2.2],
-    "median": 2.06
+    "samples": [2.07, 2.26, 2.45, 1.78, 1.98],
+    "median": 2.07
   },
   "discovery": 20,
-  "mutations": 3,
+  "mutations": 16,
   "referenceComparisons": {
     "2025-11-25": 26,
     "2026-07-28": 26
@@ -101,5 +101,24 @@
     }
   ],
   "freshInstall": "pass",
-  "strictTypeScriptExample": "pass"
+  "strictTypeScriptExample": "pass",
+  "legacyLive": 6,
+  "mutationChecks": [
+    "cycle",
+    "deadline",
+    "source",
+    "noModel",
+    "cliKey",
+    "cliURL",
+    "libraryKey",
+    "libraryURL",
+    "depth",
+    "count",
+    "http-bytes-8388609",
+    "stdio-bytes-8388609",
+    "http-tools-10001",
+    "file no unconditional pass warning",
+    "HTTP no unconditional pass false",
+    "duplicate names via repeated object"
+  ]
 }

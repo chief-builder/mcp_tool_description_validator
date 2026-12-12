@@ -10,6 +10,17 @@ The [candidate report](package-verification.json) identifies the tested package 
 - The packed consumer reported 0.3.0 through the CLI, library, health endpoint and HTTP results. Both sample tools passed with score 99 across the upgrade. The empty catalog now returns incomplete and null maturity.
 - A separate installation resolved dependencies without the project lockfile. The guide's strict TypeScript helper compiled. Live-provider analysis and exhaustive compatibility across all clients remain unverified.
 
+### Reconciliation before publication
+
+[Task notes](prepare-validator-release/notes.md) cover the earlier timing exception and dispositions. The candidate report supersedes the original package checksum. The changes are documentation, workflow and verification only. A separate verifier reassessment must cover the final diff before the draft advances.
+
+| Evidence class | Scope and outcome |
+|---|---|
+| Offline | Clean cached install, lint, formatting, types and build. 1,098 tests with two Vitest workers (including local transport tests), 37 regression cases, 57 rule pairs, 26 acceptance checks, 52 pinned reference comparisons, review gate fixtures and three parsed Mermaid diagrams passed. The installed package upgrade, fresh cached consumer and strict TypeScript example passed. |
+| Local live | The built client and running synthetic peers passed 20 modern and six legacy cases across loopback HTTP and stdio. The legacy SDK rejects invalid schema data before validation. |
+| Deliberate changes | Each of the 16 named changes in the candidate report caused the expected probe failure in a disposable bundle. The restored controls passed. This includes local live frame, response and aggregate limit tests. The shared deadline probe checks signal identity offline. |
+| External | Earlier full and production npm audits passed on the unchanged dependency lock. Public MCP endpoints, paid model calls and load testing were skipped because the scope is local protocol and release verification. The exact hosted results belong to the PR head. |
+
 ## Next action
 
 Check the hosted results and review the release diff. Obtain approval for the exact release revision before merging and tagging. Confirm the release date, compare the final package against the recorded checksum, then prepare a GitHub release with the guide, archive and checksum. If packaged bytes change, rerun the upgrade and inventory checks and update the evidence. Registry publication is outside this plan.
