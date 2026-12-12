@@ -63,6 +63,9 @@ if (process.argv[2] === 'fixture') {
   try {
     for (const transport of ['http', 'stdio']) {
       for (const [i, [kind, n, expected]] of cases.entries()) {
+        const probe = process.argv[2] === '--probe';
+        if (probe && process.argv[3] !== transport + '-' + kind + '-' + n)
+          continue;
         const endpoint =
           transport === 'http'
             ? 'http://127.0.0.1:' + server.address().port + '/' + i
@@ -77,11 +80,23 @@ if (process.argv[2] === 'fixture') {
           specVersion: '2026-07-28',
           timeout: 15000,
         });
+        if (probe && expected instanceof RegExp) {
+          const accepted = await pending.then(
+            (tools) => tools.length,
+            (error) => {
+              assert.match(error.message, expected);
+              return null;
+            }
+          );
+          results.push({ transport, kind, n, accepted });
+          continue;
+        }
         if (expected instanceof RegExp) await assert.rejects(pending, expected);
         else assert.equal((await pending).length, expected);
         results.push({ transport, kind, n, expected: String(expected) });
       }
     }
+    assert.equal(results.length, process.argv[2] === '--probe' ? 1 : 20);
     console.log(JSON.stringify(results, null, 2));
   } finally {
     server.close();

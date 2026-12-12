@@ -19,6 +19,8 @@ Follow the [engineering workflow](workflow/PROJECT.md) to trace a change from
 [user need](workflow/PRODUCT.md) to [verification](workflow/VERIFICATION.md).
 See the [current roadmap](workflow/ROADMAP.md) for release status and open work.
 
+[Explore the decision and discovery diagrams](docs/concepts/README.md).
+
 ## Why it matters
 
 Agents can use tool names, descriptions and schemas to decide when to call a tool

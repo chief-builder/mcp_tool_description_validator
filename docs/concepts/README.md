@@ -1,0 +1,61 @@
+# How the validator makes decisions
+
+## Specification and policy
+
+A tool has an invalid input type. Downgrading the finding can let policy pass. Disabling that check can leave the assessment incomplete. Neither establishes a clean specification pass.
+
+```mermaid
+flowchart TD
+    A["Catalog and target revision"] --> B["Run applicable checks"]
+    B --> C{"Known specification violation?"}
+    C -->|Yes| D["Fail"]
+    C -->|No| E{"Empty input or incomplete checks?"}
+    E -->|Yes| F["Incomplete"]
+    E -->|No| G["Pass"]
+    B --> H["Apply profile and severity overrides"]
+    H --> I{"Effective errors?"}
+    I -->|Yes| J["Policy fails"]
+    I -->|No| K["Policy passes"]
+```
+
+Only a specification pass sets `compliant` to true. Policy drives `valid` and the CLI's `--ci` gate. Empty catalogs have no maturity score. See the [migration examples](../RELEASE-0.3.0.md).
+
+## Live discovery
+
+The discovery revision determines how tools arrive. The validation revision determines which rules apply. Listing tools never requires invoking one.
+
+```mermaid
+flowchart TD
+    A{"Discovery revision"} -->|2025-11-25| B["SDK initialization and per-operation timeout"]
+    A -->|2026-07-28| C["Total deadline and 8 MiB response or frame cap"]
+    B --> D["Request tools/list"]
+    C --> D
+    D --> E{"Page valid and within limits?"}
+    E -->|No| F["Stop and clean up"]
+    E -->|Yes| G{"New cursor?"}
+    G -->|Yes| D
+    G -->|None| H["Validate complete catalog against chosen revision"]
+    G -->|Repeated| F
+```
+
+Stop after 100 pages or 10,000 tools. An error discards the partial listing. File input bypasses discovery.
+
+## Verification and release
+
+```mermaid
+flowchart TD
+    A["Define observable outcomes"] --> B["Implement and test"]
+    B --> C["Record live, offline and skipped checks"]
+    C --> D["Independent verifier challenges the diff"]
+    D --> E{"Blocking finding?"}
+    E -->|Yes| B
+    E -->|No| F["Record answers and open PR"]
+    F --> G{"Checks and merge approval?"}
+    G -->|No| B
+    G -->|Yes| H["Verify merged main"]
+    H --> I{"Owner authorizes publication?"}
+    I -->|No| J["Hold"]
+    I -->|Yes| K["Tag approved main and verify assets"]
+```
+
+An independent verifier can be a separate agent or human. CI checks the record and replays tests. The owner decides whether to publish.

@@ -12,7 +12,8 @@ Direction — maintain standalone specification validation, configurable governa
 | Discovery and request limits | SPEC | Limits and timeout probes passed | Retain both transport checks |
 | Test reliability | All | Investigating | Repeated standard runs on identified hosts and CI matrix |
 | Package and upgrade | SPEC, POLICY | Candidate package passed | Recheck the final archive before tagging |
-| Release | SPEC, POLICY | Prepared for review | Review the final revision, CI and owner approval |
+| Reconcile workflow | All | Included in #26 | Verify reviewer evidence, diagrams, live checks and guard mutations |
+| Release | SPEC, POLICY | Held for approval | Review the final revision, CI and owner approval |
 
 Resume from the [release record](releases/0.3.0/release-record.md). No hosted changes or release are implied by local status.
 

@@ -16,3 +16,10 @@
 - Changed expectations, justification and reviewer
 - Compatibility, remaining risks and rollback
 - Independent review status and next action
+
+## Verifier and task record
+
+- [ ] Link the task's verification.json with reviewed commit, independent verifier and disposition of each finding, or a justified wording-only exemption.
+- [ ] Link changed Mermaid concepts, live protocol evidence and security mutation controls where applicable. Explain skipped work.
+- [ ] Confirm sensitive plans had prior approval and bounded workers exited. Record separate offline, local live and external results.
+- [ ] Update roadmap status for landing. Tag only approved main after release authorization.

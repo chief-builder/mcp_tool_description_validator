@@ -13,11 +13,28 @@ const temp = mkdtempSync('.mutation-');
 try {
   for (const f of ['package.json', 'bin', 'dist', 'examples', 'verification'])
     cpSync(f, join(temp, f), { recursive: true });
-  const run = () => {
+  const run = (target) => {
+    if (target) {
+      const args = target.includes('-')
+        ? ['verification/discovery.mjs', '--probe', target]
+        : ['verification/guard-probes.mjs'];
+      const probe = spawnSync(process.execPath, args, {
+        cwd: temp,
+        encoding: 'utf8',
+        timeout: 30000,
+      });
+      if (probe.error || probe.status !== 0)
+        throw probe.error ?? new Error(probe.stderr || 'Probe failed');
+      const data = JSON.parse(probe.stdout);
+      if (Array.isArray(data)) return data[0].accepted === null ? [] : [target];
+      return Object.entries(data)
+        .filter(([, passed]) => !passed)
+        .map(([key]) => key);
+    }
     const result = spawnSync(
       process.execPath,
       ['verification/check-validator.mjs'],
-      { cwd: temp, encoding: 'utf8' }
+      { cwd: temp, encoding: 'utf8', timeout: 90000 }
     );
     if (result.error || result.signal)
       throw result.error ?? new Error(result.signal);
@@ -28,7 +45,27 @@ try {
   };
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
-  for (const [before, after, expected] of [
+  for (const [before, after, expected, guard] of [
+    ['if (depth > 64)', 'if (depth > 65)', 'depth', true],
+    ['if (++count > 5e4)', 'if (++count > 50001)', 'count', true],
+    [
+      'if (received > MAX_RESPONSE_BYTES)',
+      'if (received > MAX_RESPONSE_BYTES + 1)',
+      'http-bytes-8388609',
+      true,
+    ],
+    [
+      'if (frameBytes > MAX_RESPONSE_BYTES)',
+      'if (frameBytes > MAX_RESPONSE_BYTES + 1)',
+      'stdio-bytes-8388609',
+      true,
+    ],
+    [
+      'if (total > MAX_DISCOVERY_TOOLS)',
+      'if (total > MAX_DISCOVERY_TOOLS + 1)',
+      'http-tools-10001',
+      true,
+    ],
     [
       '(i.originalSeverity ?? i.severity)',
       'i.severity',
@@ -53,9 +90,17 @@ try {
       throw new Error('Recheck built mutation site ' + before);
     const path = chunks[0];
     const source = readFileSync(path, 'utf8');
-    writeFileSync(path, source.replace(before, after));
-    const failed = run();
-    writeFileSync(path, source);
+    const target = guard ? expected : undefined;
+    if (guard && run(target).length)
+      throw new Error('Baseline failed ' + expected);
+    let failed;
+    try {
+      writeFileSync(path, source.replace(before, after));
+      failed = run(target);
+    } finally {
+      writeFileSync(path, source);
+    }
+    if (run(target).length) throw new Error('Restoration failed ' + expected);
     rows.push({
       before,
       after,

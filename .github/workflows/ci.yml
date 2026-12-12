@@ -26,6 +26,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node
@@ -33,6 +34,17 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+
+      - name: Test review evidence controls
+        if: matrix.node == 24
+        run: node verification/review-gate.mjs
+
+      - name: Check pull request evidence
+        if: github.event_name == 'pull_request' && matrix.node == 24
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/check-review.mjs "$BASE" "$HEAD"
 
       - name: Install dependencies
         run: npm ci
@@ -57,6 +69,9 @@ jobs:
 
       - name: Verify HTTP and stdio discovery limits
         run: npm run verify:discovery
+
+      - name: Exercise legacy SDK over loopback and stdio
+        run: node verification/legacy-live.mjs
 
       - name: Verify targeted mutations
         if: matrix.node == 24
