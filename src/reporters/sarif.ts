@@ -1,4 +1,6 @@
 import type { ValidationResult, ValidationIssue } from '../types/index.js';
+import { isAbsolute, relative, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { PACKAGE_NAME } from '../version.js';
 
 /**
@@ -12,6 +14,7 @@ export interface SarifLog {
 }
 
 export interface SarifRun {
+  properties?: Record<string, unknown>;
   tool: {
     driver: {
       name: string;
@@ -90,14 +93,32 @@ export function formatSarifOutput(result: ValidationResult): string {
 
   const results: SarifResult[] = [];
   for (const toolResult of result.tools) {
+    const source = toolResult.tool.source;
+    const path = source?.type === 'file' ? source.location : undefined;
+    const local =
+      path && isAbsolute(path) ? relative(process.cwd(), path) : path;
+    const uri =
+      local &&
+      (isAbsolute(local) || local.startsWith('..' + sep)) &&
+      path &&
+      isAbsolute(path)
+        ? pathToFileURL(path).href
+        : local?.split(sep).map(encodeURIComponent).join('/');
     for (const issue of toolResult.issues) {
       results.push({
         ruleId: issue.id,
         level: severityToSarifLevel(issue.severity),
         message: { text: issue.message },
-        properties: { provenance: issue.provenance ?? 'governance' },
+        properties: {
+          provenance: issue.provenance ?? 'governance',
+          originalSeverity: issue.originalSeverity,
+          suggestion: issue.suggestion,
+          documentation: issue.documentation,
+          incomplete: issue.incomplete,
+        },
         locations: [
           {
+            ...(uri ? { physicalLocation: { artifactLocation: { uri } } } : {}),
             logicalLocations: [
               {
                 name: issue.tool,
@@ -119,6 +140,11 @@ export function formatSarifOutput(result: ValidationResult): string {
     version: '2.1.0',
     runs: [
       {
+        properties: {
+          specificationStatus: result.specificationStatus,
+          skippedSpecificationRules: result.skippedSpecificationRules,
+          valid: result.valid,
+        },
         tool: {
           driver: {
             name: PACKAGE_NAME,

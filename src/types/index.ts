@@ -41,6 +41,9 @@ export interface ToolDefinition {
   /** Optional JSON Schema describing the tool's structured output */
   outputSchema?: JSONSchema;
 
+  /** Legacy execution metadata, checked at the validation boundary. */
+  execution?: unknown;
+
   /** Optional MCP annotations for tool behavior hints */
   annotations?: ToolAnnotations;
 
@@ -113,7 +116,10 @@ export interface ValidationResult {
   /** Whether all tools passed validation without errors */
   valid: boolean;
 
-  /** Whether no MCP specification finding has error severity */
+  /** True only if all applicable specification checks completed and passed. */
+  specificationStatus?: 'pass' | 'fail' | 'incomplete';
+  skippedSpecificationRules?: string[];
+  /** Compatibility flag. False also covers incomplete results. */
   compliant?: boolean;
 
   /** Summary statistics for the validation run */
@@ -149,10 +155,10 @@ export interface ValidationSummary {
   issuesByProvenance?: Record<IssueProvenance, number>;
 
   /** Maturity score (0-100), per-tool averaged */
-  maturityScore: number;
+  maturityScore: number | null;
 
   /** Maturity level derived from score */
-  maturityLevel: MaturityLevel;
+  maturityLevel: MaturityLevel | null;
 }
 
 /**
@@ -167,6 +173,10 @@ export interface ValidationIssue {
 
   /** Severity level */
   severity: IssueSeverity;
+  /** Original rule severity before applying profile or overrides. */
+  originalSeverity?: IssueSeverity;
+  /** A check failed internally or exceeded its evaluation budget. */
+  incomplete?: boolean;
 
   /** Whether the finding comes from the MCP spec, policy, or a heuristic */
   provenance?: IssueProvenance;

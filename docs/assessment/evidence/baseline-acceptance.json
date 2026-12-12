@@ -1,0 +1,40 @@
+{
+  "runtime": "v24.15.0",
+  "platform": "darwin",
+  "rows": {
+    "F01": "pass",
+    "F02": "pass",
+    "F03": "pass",
+    "F04": "pass",
+    "F05": "pass",
+    "F06": "pass",
+    "F07": "pass",
+    "F08": "pass",
+    "F09": "pass",
+    "F10": "pass",
+    "F11": "pass",
+    "F12": "pass",
+    "F13": "fail",
+    "F14": "pass",
+    "F15": "fail",
+    "F16": "fail",
+    "F17": "fail",
+    "F18": "pass",
+    "F19": "pass",
+    "F20": "pass",
+    "N01": "pass",
+    "N02": "pass",
+    "N03": "pass",
+    "N04": "fail",
+    "N05": "pass",
+    "N10": "pass"
+  },
+  "samples": [
+    1.74,
+    1.89,
+    2.24,
+    1.55,
+    1.84
+  ],
+  "median": 1.84
+}

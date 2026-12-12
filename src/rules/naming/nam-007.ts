@@ -27,7 +27,7 @@ const rule: Rule = {
       return issues;
     }
 
-    const myIndex = ctx.allTools.indexOf(tool);
+    const myIndex = ctx.toolIndex ?? ctx.allTools.indexOf(tool);
     const earlierTools = ctx.allTools.slice(0, myIndex);
 
     // Exact duplicate (case-sensitive): report on 2nd+ occurrence only.

@@ -64,7 +64,12 @@ const rule: Rule = {
   check(tool, _ctx) {
     const issues: ValidationIssue[] = [];
     // raw is unknown and may be a primitive; 'in' on a non-object throws
-    const raw = isObject(tool.source.raw) ? tool.source.raw : undefined;
+    const raw =
+      tool.outputSchema !== undefined
+        ? tool
+        : isObject(tool.source?.raw)
+          ? tool.source.raw
+          : undefined;
 
     // Check if outputSchema exists
     if (!raw || !('outputSchema' in raw)) {

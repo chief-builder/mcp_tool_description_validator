@@ -1,0 +1,47 @@
+{
+  "check-validator": [37, 37],
+  "rule-pairs": [57, 57],
+  "acceptance": {
+    "runtime": "v24.15.0",
+    "platform": "darwin",
+    "rows": {
+      "F01": "pass",
+      "F02": "pass",
+      "F03": "pass",
+      "F04": "pass",
+      "F05": "pass",
+      "F06": "pass",
+      "F07": "pass",
+      "F08": "pass",
+      "F09": "pass",
+      "F10": "pass",
+      "F11": "pass",
+      "F12": "pass",
+      "F13": "pass",
+      "F14": "pass",
+      "F15": "pass",
+      "F16": "pass",
+      "F17": "pass",
+      "F18": "pass",
+      "F19": "pass",
+      "F20": "pass",
+      "N01": "pass",
+      "N02": "pass",
+      "N03": "pass",
+      "N04": "pass",
+      "N05": "pass",
+      "N10": "pass"
+    },
+    "samples": [1.86, 1.9, 2.4, 1.73, 2.08],
+    "median": 1.9
+  },
+  "mutations": [3, 3],
+  "commit": "e15a64aa05978cde636ca752c05c3318c49ba31d",
+  "tarballSha256": "16d25a4bf2b8d197576357d3ebb4095637018c2269583a829317e88896ff6fd4",
+  "coverage": {
+    "lines": 93.09,
+    "statements": 92.4,
+    "functions": 93.65,
+    "branches": 86.18
+  }
+}

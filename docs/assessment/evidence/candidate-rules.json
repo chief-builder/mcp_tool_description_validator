@@ -1,0 +1,515 @@
+[
+  {
+    "id": "BP-001",
+    "meaning": "Missing display title",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-002",
+    "meaning": "Missing read hint",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-003",
+    "meaning": "Missing destructive hint",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-004",
+    "meaning": "Missing idempotence hint",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-005",
+    "meaning": "11 vs 10 parameters",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "BP-006",
+    "meaning": "Repeated object",
+    "trigger": 2,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-007",
+    "meaning": "Deep vs shallow",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "BP-008",
+    "meaning": "Object example",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-009",
+    "meaning": "Absent output schema",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-010",
+    "meaning": "Icon without src",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "BP-011",
+    "meaning": "Parameterless with extra keys",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-012",
+    "meaning": "Lifetime of shared handle",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-013",
+    "meaning": "Collection without pagination",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-014",
+    "meaning": "Large output control",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "BP-015",
+    "meaning": "Near-identical descriptions",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "LLM-001",
+    "meaning": "Empty description",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "LLM-002",
+    "meaning": "19 vs 20 characters",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "LLM-003",
+    "meaning": "Purpose verb",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "LLM-004",
+    "meaning": "Usage condition",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "LLM-005",
+    "meaning": "Example",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "LLM-006",
+    "meaning": "Missing parameter description",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "LLM-007",
+    "meaning": "Short parameter description",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "LLM-008",
+    "meaning": "Unqualified data",
+    "trigger": 2,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "LLM-009",
+    "meaning": "Constraint documentation",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "LLM-010",
+    "meaning": "Abbreviation expansion",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "LLM-011",
+    "meaning": "Undocumented deletion",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "LLM-012",
+    "meaning": "Inconsistent sibling descriptions",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "LLM-013",
+    "meaning": "Workflow guidance",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "NAM-002",
+    "meaning": "Whitespace in name",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "NAM-003",
+    "meaning": "Two vs three characters",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "NAM-004",
+    "meaning": "Leading digit",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "NAM-005",
+    "meaning": "Missing action verb",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "NAM-006",
+    "meaning": "Mixed parameter casing",
+    "trigger": 2,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "NAM-007",
+    "meaning": "Duplicate name",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "NAM-008",
+    "meaning": "Ungrouped catalog",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "SCH-001",
+    "meaning": "Empty name",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SCH-002",
+    "meaning": "Non-string description",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SCH-003",
+    "meaning": "Missing usable input schema",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SCH-004",
+    "meaning": "Invalid property type",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SCH-005",
+    "meaning": "Scalar input root",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SCH-006",
+    "meaning": "Omitted properties",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "SCH-007",
+    "meaning": "Implicit optionality",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "SCH-008",
+    "meaning": "Unknown required key",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SCH-009",
+    "meaning": "Remote reference",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SCH-010",
+    "meaning": "Invalid header token",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SCH-011",
+    "meaning": "Wrong hint type",
+    "trigger": 1,
+    "control": 0,
+    "authority": "specification",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SEC-001",
+    "meaning": "Unbounded string",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SEC-002",
+    "meaning": "Unbounded array",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SEC-003",
+    "meaning": "Numeric range",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "SEC-004",
+    "meaning": "Path pattern",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SEC-005",
+    "meaning": "URL format",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SEC-006",
+    "meaning": "Unconstrained action",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "SEC-007",
+    "meaning": "Sensitive parameter name",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "SEC-008",
+    "meaning": "Sensitive default",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "error",
+    "pass": true
+  },
+  {
+    "id": "SEC-009",
+    "meaning": "Extra keys",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "suggestion",
+    "pass": true
+  },
+  {
+    "id": "SEC-010",
+    "meaning": "Script field without warning",
+    "trigger": 1,
+    "control": 0,
+    "authority": "heuristic",
+    "severity": "warning",
+    "pass": true
+  },
+  {
+    "id": "SEC-011",
+    "meaning": "Sensitive header mapping",
+    "trigger": 1,
+    "control": 0,
+    "authority": "governance",
+    "severity": "error",
+    "pass": true
+  }
+]

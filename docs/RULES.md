@@ -361,6 +361,12 @@ The 2026-07-28 MCP spec allows a property's schema to carry an `x-mcp-header` ex
 
 ### SCH-011: Optional tool metadata must match the MCP Tool schema
 
+For 2025-11-25, each direct property schema under `inputSchema.properties` or
+`outputSchema.properties` must be an object. Replace `true` with `{}` and
+`false` with `{"not": {}}` to preserve JSON Schema semantics. This restriction
+does not extend to nested properties or the 2026-07-28 revision.
+
+
 **Severity:** error
 
 Validates 2026-07-28 Tool metadata shapes: top-level `title` and `annotations.title` must be strings, behavioral annotation hints must be booleans, and `_meta` must be an object. Icon structure and URI safety are handled by BP-010.

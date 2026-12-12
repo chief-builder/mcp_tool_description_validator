@@ -158,7 +158,7 @@ export interface ConfigOverrides {
   specVersion?: MCPSpecVersion;
   discoverySpecVersion?: MCPSpecVersion;
   profile?: ValidationProfile;
-  llm?: ValidatorConfig['llm'];
+  llm?: Partial<NonNullable<ValidatorConfig['llm']>>;
 }
 
 /**
@@ -281,6 +281,7 @@ export async function resolveConfig(
     return { config, filepath };
   }
 
+  overrides = validateUserConfig(overrides, 'inline configuration');
   const resolved: ValidatorConfig = {
     rules: { ...config.rules, ...(overrides.rules ?? {}) },
     output: { ...config.output, ...(overrides.output ?? {}) },
@@ -289,9 +290,17 @@ export async function resolveConfig(
       overrides.discoverySpecVersion ?? config.discoverySpecVersion,
     profile: overrides.profile ?? config.profile,
   };
-  const llm = overrides.llm ?? config.llm;
-  if (llm) {
-    resolved.llm = llm;
+  if (overrides.llm || config.llm) {
+    const changed =
+      overrides.llm?.provider &&
+      overrides.llm.provider !== config.llm?.provider;
+    resolved.llm = resolveLLMConfig({
+      ...config.llm,
+      ...(changed
+        ? { model: undefined, apiKey: undefined, baseUrl: undefined }
+        : {}),
+      ...overrides.llm,
+    });
   }
 
   return { config: resolved, filepath };
@@ -315,6 +324,7 @@ export async function resolveConfig(
 export function mergeConfig(
   userConfig: Partial<ValidatorConfig>
 ): ValidatorConfig {
+  userConfig = validateUserConfig(userConfig, 'configuration');
   const defaultConfig = getDefaultConfig();
 
   // Merge rules: start with defaults, overlay user rules

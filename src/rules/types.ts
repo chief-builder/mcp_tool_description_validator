@@ -18,6 +18,8 @@ import type {
 export interface RuleContext {
   /** All tools being validated (for cross-tool checks) */
   allTools: ToolDefinition[];
+  toolIndex?: number;
+  specVersion?: string;
   /** Configuration for this specific rule */
   ruleConfig: boolean | IssueSeverity;
 }

@@ -121,6 +121,7 @@ function toToolDefinition(
     description: raw.description as ToolDefinition['description'],
     icons: raw.icons as ToolDefinition['icons'],
     inputSchema: raw.inputSchema as Record<string, unknown>,
+    execution: raw.execution,
     outputSchema: raw.outputSchema as ToolDefinition['outputSchema'],
     annotations: raw.annotations as ToolDefinition['annotations'],
     _meta: raw._meta as ToolDefinition['_meta'],

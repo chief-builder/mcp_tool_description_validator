@@ -78,7 +78,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * Overlay request overrides on the server's base configuration. The base
- * `llm` section is kept; requests cannot supply one.
+ * LLM settings are removed at the call site. Requests cannot supply any.
  */
 function mergeRequestConfig(
   base: ValidatorConfig | undefined,
@@ -155,6 +155,20 @@ export function createApp(options: CreateAppOptions = {}) {
       if (!isPlainObject(body) || !Array.isArray(body.tools)) {
         return c.json({ error: 'Invalid request: tools array required' }, 400);
       }
+      // Check the entire parsed tree iteratively before recursive processing.
+      const pending = [{ value: body as unknown, depth: 1 }];
+      let count = 1;
+      while (pending.length) {
+        const { value, depth } = pending.pop()!;
+        if (value === null || typeof value !== 'object') continue;
+        if (depth > 64)
+          return c.json({ error: 'Request nesting exceeds 64 levels' }, 400);
+        for (const child of Object.values(value)) {
+          if (++count > 50000)
+            return c.json({ error: 'Request exceeds 50000 values' }, 400);
+          pending.push({ value: child, depth: depth + 1 });
+        }
+      }
       const tools: unknown[] = body.tools;
       if (tools.length > maxTools) {
         return c.json(
@@ -186,21 +200,30 @@ export function createApp(options: CreateAppOptions = {}) {
         );
       }
 
-      // Add source to tools if missing
+      // Preserve source labels for compatibility. The request defines the schema.
       const toolsWithSource = (tools as ToolDefinition[]).map(
         (tool, index) => ({
           ...tool,
-          source: tool.source || {
-            type: 'file' as const,
-            location: `request[${index}]`,
-            raw: tool,
+          source: {
+            type:
+              tool.source?.type === 'server'
+                ? ('server' as const)
+                : ('file' as const),
+            location:
+              typeof tool.source?.location === 'string'
+                ? tool.source.location
+                : `request[${index}]`,
+            raw: { ...tool, source: undefined },
           },
         })
       );
 
       try {
         const result = await validate(toolsWithSource, {
-          config: mergeRequestConfig(options.config, overrides),
+          config: {
+            ...mergeRequestConfig(options.config, overrides),
+            llm: undefined,
+          },
           discoverConfig: false,
         });
         return c.json(result);

@@ -1,0 +1,235 @@
+{
+  "node": "v24.15.0",
+  "version": "0.2.0",
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "tests": [
+    {
+      "id": "2026-07-28 control",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "2026-07-28 input type",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2026-07-28 description",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2026-07-28 title",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2026-07-28 hint",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2026-07-28 icon missing src",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2026-07-28 string output",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "2026-07-28 invalid schema",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2026-07-28 invalid header",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 control",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 input type",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 description",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 title",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 hint",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 icon missing src",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 string output",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 invalid schema",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "2025-11-25 invalid header",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "file no unconditional pass warning",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "HTTP no unconditional pass warning",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "file no unconditional pass false",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "HTTP no unconditional pass false",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "legacy execution shape",
+      "expected": false,
+      "actual": false,
+      "pass": true
+    },
+    {
+      "id": "HTTP result independent of caller provenance",
+      "expected": [
+        "SEC-009"
+      ],
+      "actual": [
+        "SEC-009"
+      ],
+      "pass": true
+    },
+    {
+      "id": "SARIF carries rule and authority",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "HTTP rejects invalid request config",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "id": "HTTP diagnoses missing name",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "duplicate names via two objects",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "duplicate names via repeated object",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "governance CLI exit",
+      "expected": 1,
+      "actual": 1,
+      "pass": true
+    },
+    {
+      "id": "governance policy errors (v0.2 snapshot)",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "id": "governance compliant",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "governance finding count (v0.2 snapshot)",
+      "expected": 35,
+      "actual": 35,
+      "pass": true
+    },
+    {
+      "id": "compliance CLI exit",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "compliance policy errors (v0.2 snapshot)",
+      "expected": 0,
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "id": "compliance compliant",
+      "expected": true,
+      "actual": true,
+      "pass": true
+    },
+    {
+      "id": "compliance finding count (v0.2 snapshot)",
+      "expected": 35,
+      "actual": 35,
+      "pass": true
+    }
+  ]
+}

@@ -220,8 +220,8 @@ describe('Rule Engine', () => {
       expect(summary.validTools).toBe(0);
       expect(summary.issuesByCategory.schema).toBe(0);
       expect(summary.issuesBySeverity.error).toBe(0);
-      expect(summary.maturityScore).toBe(100);
-      expect(summary.maturityLevel).toBe('exemplary');
+      expect(summary.maturityScore).toBeNull();
+      expect(summary.maturityLevel).toBeNull();
     });
 
     it('should count valid tools (no errors)', () => {

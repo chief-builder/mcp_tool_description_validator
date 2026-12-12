@@ -30,3 +30,10 @@ npm run check   # lint, format check, typecheck, build, tests with coverage
 
 See [SECURITY.md](SECURITY.md). Please do not open public issues for
 vulnerabilities.
+
+## Engineering workflow
+
+Read [the project agreement](workflow/PROJECT.md). For significant changes link
+the capability, requirement and expected result in your pull request. Run
+`npm run verify:workflow` and follow the [verification policy](workflow/VERIFICATION.md).
+Include a reason for every changed test expectation or benchmark.

@@ -50,6 +50,11 @@ export function getRuleProvenance(rule: Rule): IssueProvenance {
   return 'governance';
 }
 
+/** BP-010 has mandatory structural and advisory media findings. */
+export function checksSpecification(rule: Rule): boolean {
+  return rule.id === 'BP-010' || getRuleProvenance(rule) === 'specification';
+}
+
 /**
  * Execute all loaded rules against a set of tools.
  */
@@ -57,11 +62,12 @@ export function executeRules(
   tools: ToolDefinition[],
   rules: Rule[],
   config: RuleConfig,
-  profile: ValidationProfile = 'governance'
+  profile: ValidationProfile = 'governance',
+  specVersion?: string
 ): ToolRuleResults[] {
   const results: ToolRuleResults[] = [];
 
-  for (const tool of tools) {
+  for (const [toolIndex, tool] of tools.entries()) {
     const issues: ValidationIssue[] = [];
 
     for (const rule of rules) {
@@ -70,6 +76,8 @@ export function executeRules(
 
       const ctx: RuleContext = {
         allTools: tools,
+        toolIndex,
+        specVersion,
         ruleConfig: config[rule.id] ?? true,
       };
       const provenance = getRuleProvenance(rule);
@@ -86,6 +94,7 @@ export function executeRules(
           category: rule.category,
           severity: 'error',
           provenance: 'governance',
+          incomplete: checksSpecification(rule),
           message: `Rule ${rule.id} failed to execute: ${message}`,
           tool: tool.name,
           suggestion:
@@ -111,6 +120,7 @@ export function executeRules(
         issues.push({
           ...issue,
           provenance: issueProvenance,
+          originalSeverity: issue.severity,
           severity: severityOverride ?? profileSeverity,
         });
       }
@@ -201,8 +211,9 @@ export function aggregateResults(
 
   // Per-tool averaged maturity score (handles empty results)
   const maturityScore =
-    results.length > 0 ? Math.round(totalToolScore / results.length) : 100;
-  const maturityLevel = getMaturityLevel(maturityScore);
+    results.length > 0 ? Math.round(totalToolScore / results.length) : null;
+  const maturityLevel =
+    maturityScore === null ? null : getMaturityLevel(maturityScore);
 
   return {
     totalTools: results.length,

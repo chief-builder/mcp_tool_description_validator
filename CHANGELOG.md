@@ -7,6 +7,22 @@ contain breaking changes).
 
 ## Unreleased
 
+### Candidate changes
+
+- Enforce the 2025-11-25 object requirement for top-level property schemas.
+  Existing definitions using booleans can use the [legacy equivalents](docs/RULES.md).
+
+- Check `specificationStatus` for pass, fail or incomplete. Policy overrides can
+  change `valid`. A skipped applicable specification check prevents a pass.
+- Empty catalogs have null maturity score and level. The name-keyed analysis
+  helper rejects duplicate names. Invalid inline settings and ambiguous CLI
+  inputs now fail early.
+- Correct icon, legacy schema, duplicate and deletion checks. Preserve SARIF
+  file locations and derive HTTP validation facts from the submitted tools.
+- Limit discovery to 10,000 tools and reject cursor cycles. Modern discovery
+  uses a total timeout and 8 MiB per HTTP response or stdio frame. The previous
+  HTTP cap was 10 MiB. See the [migration notes](docs/assessment/ROADMAP.md).
+
 ## 0.2.0 - 2026-10-02
 
 Hardening release. See [AUDIT.md](AUDIT.md) for the findings that motivated it.
