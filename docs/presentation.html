@@ -170,7 +170,7 @@
 
   <!-- 1. Title -->
   <section class="slide active">
-    <div class="eyebrow">mcp-tool-description-validator · v0.2.0</div>
+    <div class="eyebrow">mcp-tool-description-validator · v0.3.0</div>
     <h1>MCP Tool Description Validator</h1>
     <p class="lead">A governance validator for Model Context Protocol tool definitions — catching the schema violations, security gaps, and ambiguous descriptions that make LLM agents misuse tools.</p>
     <p class="lead" style="font-size:1rem; margin-top:2rem;">57 rules · 5 categories · CLI + HTTP API + library · live-server validation · optional LLM-assisted analysis</p>
@@ -309,7 +309,7 @@ mcp-validate tools.json <span class="b">--rule</span> SEC-001=off</pre>
   validateServer } <span class="p">from</span> <span class="g">'mcp-tool-description-validator'</span>;
 
 <span class="p">const</span> r = <span class="p">await</span> validateFile(<span class="g">'./tools.json'</span>);
-r.compliant; r.valid; r.summary.maturityScore; r.issues;</pre>
+r.specificationStatus; r.valid; r.summary.maturityScore; r.issues;</pre>
       </div>
       <div class="card">
         <h3>3 · HTTP service</h3>
@@ -332,7 +332,7 @@ mcp-validate -s <span class="g">"http://localhost:3000/mcp"</span></pre>
   <!-- 7. Sample output -->
   <section class="slide">
     <h2>What a run looks like</h2>
-<pre style="font-size:.9rem;">MCP Tool Validator v0.2.0
+<pre style="font-size:.9rem;">MCP Tool Validator v0.3.0
 ──────────────────────────────────────────────────
 Validating: 1 tool(s)
 Profile: governance
@@ -386,7 +386,7 @@ Governance threshold passed.</pre>
           <li><strong>Validated on load</strong> — unknown keys and invalid severities fail with a descriptive error, never silently ignored.</li>
           <li><strong>Precedence</strong>: defaults ← config file ← explicit CLI flags / HTTP overrides. Only flags you actually pass override file values.</li>
           <li><strong>HTTP parity</strong> — API request config goes through the same schema, so a bad override returns <code class="inline">400</code> with the exact field that failed.</li>
-          <li><strong>Two verdicts</strong> — <code class="inline">compliant</code> tracks specification errors; <code class="inline">valid</code> tracks effective errors under the profile.</li>
+          <li><strong>Two verdicts</strong> — <code class="inline">specificationStatus</code> reports pass, fail or incomplete. <code class="inline">valid</code> tracks effective errors under the profile.</li>
         </ul>
       </div>
     </div>
@@ -411,7 +411,7 @@ Governance threshold passed.</pre>
   <section class="slide">
     <h2>Verified in this review</h2>
     <div class="grid cols-3" style="margin-bottom:1.4rem;">
-      <div class="card"><div class="big" style="color:var(--green)">1,086 / 1,086</div><p>tests passing across 73 files — rules, profiles, provenance, core, parsers, reporters, service, CLI, and integration suites</p></div>
+      <div class="card"><div class="big" style="color:var(--green)">1,098 / 1,098</div><p>tests passing across 74 files — rules, profiles, provenance, core, parsers, reporters, service, CLI, and integration suites</p></div>
       <div class="card"><div class="big" style="color:var(--green)">8 / 8</div><p>Google Drive tools passed the compliance profile using legacy discovery and 2026-07-28 validation</p></div>
       <div class="card"><div class="big" style="color:var(--green)">0</div><p>type errors — <code class="inline">tsc</code> clean over src, tests, and scripts</p></div>
     </div>

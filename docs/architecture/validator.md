@@ -71,7 +71,7 @@ validation of Google's Drive MCP endpoint.
 ### 7. Provenance-aware results
 
 **Choice**: Every runtime finding is labeled `specification`, `governance`, or
-`heuristic`; reports expose both `compliant` and `valid`.
+`heuristic`; reports expose `specificationStatus` (pass, fail or incomplete), its pass flag `compliant`, and the configured policy outcome `valid`.
 **Why**: Strict defensive policy and name/text heuristics must not be presented
 as MCP specification failures.
 
@@ -271,7 +271,7 @@ mcp_tool_description_validator/
 ```json
 {
   "name": "mcp-tool-description-validator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "exports": {
     ".": {

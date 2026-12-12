@@ -391,12 +391,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and
 
 ## Project status and limitations
 
-Pre-1.0 (version 0.2.0); the API and rule set may change. See
-[CHANGELOG.md](CHANGELOG.md).
+Version 0.3.0 is pre-1.0. See the [migration guide](docs/RELEASE-0.3.0.md) and
+[change history](CHANGELOG.md).
 
 - Not published to npm; install from source.
-- Supports MCP revisions 2025-11-25 and 2026-07-28 (the latest released
-  revision as of 2026-10-02).
+- Supports MCP revisions 2025-11-25 and 2026-07-28.
 - Live discovery only lists tools, and only without authentication. Servers
   whose `tools/list` requires credentials must be validated from an exported
   file. The validator does not implement `server/discover`.
@@ -421,8 +420,8 @@ Pre-1.0 (version 0.2.0); the API and rule set may change. See
 
 [MIT](LICENSE)
 
-## Unreleased assessment changes
+## Verification
 
 See the [assessment and release roadmap](docs/assessment/ROADMAP.md) for the
-migration guide, evidence and proposed release gates. Run `npm run assess`
+historical evidence and proposed release gates. Run `npm run assess`
 from a source checkout to build and replay the public checks.

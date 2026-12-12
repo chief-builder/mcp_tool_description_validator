@@ -1,6 +1,6 @@
 {
   "name": "mcp-tool-description-validator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A governance validator for Model Context Protocol (MCP) tool definitions that ensures quality, security, and LLM-compatibility",
   "type": "module",
   "main": "./dist/index.js",
@@ -99,7 +99,9 @@
     "bin",
     "docs",
     "examples",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md"
   ],
   "homepage": "https://chief-builder.github.io/mcp_tool_description_validator/",
   "repository": {

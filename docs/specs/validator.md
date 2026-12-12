@@ -120,6 +120,8 @@ interface ToolAnnotations {
 ```typescript
 interface ValidationResult {
   valid: boolean;
+  specificationStatus?: 'pass' | 'fail' | 'incomplete';
+  skippedSpecificationRules?: string[];
   compliant?: boolean;
   summary: ValidationSummary;
   issues: ValidationIssue[];
@@ -133,8 +135,8 @@ interface ValidationSummary {
   issuesByCategory: Record<IssueCategory, number>;
   issuesBySeverity: Record<IssueSeverity, number>;
   issuesByProvenance?: Record<IssueProvenance, number>;
-  maturityScore: number;
-  maturityLevel: MaturityLevel;
+  maturityScore: number | null;
+  maturityLevel: MaturityLevel | null;
 }
 
 interface ValidationIssue {
@@ -348,10 +350,10 @@ The validator:
 2. Uses stateless per-request metadata for `2026-07-28`, or the SDK
    initialization flow for explicit `2025-11-25` discovery.
 3. Calls `tools/list`, follows `nextCursor` pagination on both discovery paths
-   (capped at 100 pages), and accepts JSON or SSE over HTTP. It does not call
-   `server/discover`. Each operation is bounded by `--timeout` (default
-   30000 ms); HTTP response bodies are capped at 10 MiB and redirects are
-   refused. A `2026-07-28` stdio server is spawned with the SDK's minimal
+   (up to 100 pages and 10,000 tools), and rejects cursor cycles. Modern HTTP
+   accepts JSON or SSE and refuses redirects. Each modern response or stdio
+   frame is capped at 8 MiB. The default 30-second timeout covers modern
+   discovery as a whole and applies per operation on legacy discovery. A `2026-07-28` stdio server is spawned with the SDK's minimal
    default environment (`HOME`, `LOGNAME`, `PATH`, `SHELL`, `TERM`, `USER`)
    rather than the caller's full environment.
 4. For modern discovery, validates the JSON-RPC 2.0 marker, matching response
@@ -396,7 +398,7 @@ interface ValidateOptions {
   config?: ConfigOverrides;      // Partial validated overrides
   configPath?: string;           // Load this config file
   discoverConfig?: boolean;      // Search the working directory when no configPath (default true)
-  timeout?: number;              // Live discovery per-operation timeout in ms (default 30000)
+  timeout?: number;              // Modern total or legacy per-operation timeout in ms (default 30000)
   runContext?: {                 // Reproducibility metadata for live discovery
     serverEndpoint: string;
     discoverySpecVersion: MCPSpecVersion;
@@ -506,7 +508,7 @@ Response:
 ```json
 {
   "status": "healthy",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }
 ```
 
@@ -516,7 +518,7 @@ Response:
 
 ### Human-Readable (Default)
 
-Sample from a real run on a two-tool file (`mcp-validate tools.json --verbose`).
+Historical v0.2.0 sample from a real run on a two-tool file (`mcp-validate tools.json --verbose`).
 Without `--verbose`, the `suggestion:` lines are omitted; with `--quiet`, only
 errors and the summary status lines are shown.
 
@@ -723,7 +725,7 @@ Maintain test fixtures for:
 - Invalid definitions triggering each rule
 - Edge cases (empty, malformed, large)
 
-Current quality gate: 73 test files and 1,086 tests, with coverage thresholds
+Current quality gate: 74 test files and 1,098 tests, with coverage thresholds
 of 90% statements, 85% branches, 90% functions, and 90% lines
 (`npm run test:coverage`).
 

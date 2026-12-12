@@ -2,12 +2,13 @@
 
 ## Supported versions
 
-The project is pre-1.0. Only the latest release on the default branch
-receives security fixes.
+The project is pre-1.0. Only the latest published release receives security fixes.
+The support transition takes effect when 0.3.0 ships.
 
 | Version | Supported |
 | ------- | --------- |
-| 0.2.x   | Yes       |
+| 0.3.x   | From 0.3.0 publication |
+| 0.2.x   | Until 0.3.0 publication |
 | < 0.2   | No        |
 
 ## Reporting a vulnerability
