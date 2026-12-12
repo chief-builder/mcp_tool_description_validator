@@ -4,7 +4,7 @@ Status — verifying. Base 6759911. Candidate imported at 1a58ebd on branch revi
 
 ## Scope and review
 
-See the [roadmap](../../ROADMAP.md) and [candidate evidence](../../../docs/assessment/ROADMAP.md). Review the public API migration, disabled-check semantics, legacy execution constraints and proposed 8 MiB modern discovery cap. Independent review, hosted checks, development dependency remediation and platform coverage remain release gates. No tag or publication authorized.
+See the [roadmap](../../ROADMAP.md) and [candidate evidence](../../../docs/assessment/ROADMAP.md). Review the public API migration, disabled-check semantics, legacy execution constraints and proposed 8 MiB modern discovery cap. Independent review, hosted checks, development dependency review and platform coverage remain release gates. No tag or publication authorized.
 
 ## Rollback
 
@@ -12,7 +12,7 @@ Before release, withhold the candidate if policy verdicts drift unexpectedly, th
 
 ## Next action
 
-Review the draft against the evidence below. Resolve the API decisions, legacy timeout behavior and remaining audit findings. Check hosted results at the exact PR head before requesting release approval.
+Review the current PR against the evidence below, including the development dependency overrides, nullable API and legacy schema correction. Check hosted results at the exact PR head before requesting release approval.
 
 ## December 12, 2026 · Verification after workflow adoption
 
@@ -31,3 +31,14 @@ Source baseline 6759911, dependency revision a09eb2f. Author-run on macOS with N
 - [Transport fixtures](../../../verification/discovery.mjs) passed all 20 cases over loopback HTTP and subprocess stdio. Each covered 8 MiB ±1 byte, 100 pages ±1, 10,000 tools ±1 across pages and a cursor cycle. Coverage is limited to the modern revision. Legacy transport parity and cleanup under stalled peers still need review.
 - [Consumer rehearsal](../../../verification/upgrade.mjs) installed the packed baseline and then the packed candidate in the same disposable project using lockfile-pinned dependencies. Both yielded two tools, score 99, successful CLI and HTTP 200 on the original polished example. Empty input changed from compliant and 100 to incomplete, noncompliant and unscored. This sample does not establish source compatibility for external TypeScript projects.
 - npm reported 10 affected production packages before the lock refresh and zero afterwards. The full audit moved from 23 to four affected packages, one low and three moderate. Review development dependencies before release. No forced upgrades or changes to declared version ranges.
+
+## December 12, 2026 · Review follow-up after 737b0ba
+
+The owner approved the earlier candidate 737b0ba. Later commits need review on their own merits.
+
+- External reference check — 26 selected Tool definitions for each protocol revision. The upstream schema at f440e1ea5997b8d47a736435652f99ccb7b5eeed rejected four legacy inputs accepted by the candidate. All were boolean schemas directly under input or output properties. SCH-011 now rejects these under 2025-11-25. Nested and modern controls still pass. All 52 cases agree after correction. See [reproduction instructions](../../VERIFICATION.md).
+- Dependency disposition — development-only overrides for glob and minimatch under the filesystem sample and esbuild under tsup. These exceed the parents’ declared ranges. Remove the overrides when their parents support patched releases. The build and discovery of 14 filesystem tools passed. No filesystem tool was invoked. Full npm audit reported zero affected packages.
+- Author-run checks on macOS and Node 24.15.0 passed 1,098 tests, workflow checks for 12 requirements, 37 regression checks, 57 rule pairs, 26 acceptance probes, 20 discovery cases, three targeted mutations and the two-package upgrade rehearsal.
+- Prior review evidence at 737b0ba includes six stalled-peer probes. Strict TypeScript callers assigning score and level to non-null variables must guard null. The guarded consumer compiled with both package revisions.
+
+The reference results are externally grounded but limited in scope. Separate reviewer sign-off, hosted checks at the updated head and release authorization remain distinct.

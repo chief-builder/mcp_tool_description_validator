@@ -55,6 +55,24 @@ const rule: Rule = {
           'Use an object root for this revision'
         );
       }
+      // The legacy Tool definition constrains only direct property entries.
+      for (const field of ['inputSchema', 'outputSchema'] as const) {
+        const schema = raw[field];
+        if (!isSchemaObject(schema) || !isSchemaObject(schema.properties))
+          continue;
+        for (const [name, value] of Object.entries(schema.properties)) {
+          // SCH-004 already reports non-schema primitives.
+          if (typeof value === 'boolean') {
+            emit(
+              field + '.properties.' + name,
+              'Legacy MCP requires an object for each top-level property schema',
+              value
+                ? 'Use {} to allow any value'
+                : 'Use {"not": {}} to reject all values'
+            );
+          }
+        }
+      }
       const execution = raw.execution;
       if (execution !== undefined) {
         if (!isSchemaObject(execution))

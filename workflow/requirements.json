@@ -75,5 +75,12 @@
     "reference": "verification/upgrade.mjs",
     "method": "Run the two-package consumer rehearsal documented in workflow/VERIFICATION.md.",
     "status": "candidate"
+  },
+  {
+    "id": "SPEC-06",
+    "expected": "Legacy top-level property definitions must be objects. Preserve modern boolean schemas and nested JSON Schema semantics.",
+    "reference": "verification/reference.mjs",
+    "method": "Compare both revisions with the pinned upstream Tool definitions and run the assessment boundary tests.",
+    "status": "candidate"
   }
 ]

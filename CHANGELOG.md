@@ -9,6 +9,9 @@ contain breaking changes).
 
 ### Candidate changes
 
+- Enforce the 2025-11-25 object requirement for top-level property schemas.
+  Existing definitions using booleans can use the [legacy equivalents](docs/RULES.md).
+
 - Check `specificationStatus` for pass, fail or incomplete. Policy overrides can
   change `valid`. A skipped applicable specification check prevents a pass.
 - Empty catalogs have null maturity score and level. The name-keyed analysis

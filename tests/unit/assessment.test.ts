@@ -89,3 +89,42 @@ describe('assessment boundaries', () => {
     ).rejects.toThrow(message);
   });
 });
+
+describe('SPEC-06 legacy property definitions', () => {
+  for (const field of ['inputSchema', 'outputSchema'] as const) {
+    it.each([true, false])(
+      'checks ' + field + ' boolean %s only at the legacy root',
+      async (flag) => {
+        const run = async (
+          specVersion: '2025-11-25' | '2026-07-28',
+          value: unknown
+        ) => {
+          const item = {
+            ...tool,
+            [field]: { type: 'object', properties: { flag: value } },
+          } as ToolDefinition;
+          return validate([item], { ...opts, config: { specVersion } });
+        };
+        const legacy = await run('2025-11-25', flag);
+        expect(legacy.specificationStatus).toBe('fail');
+        expect(legacy.issues).toContainEqual(
+          expect.objectContaining({
+            id: 'SCH-011',
+            path: field + '.properties.flag',
+          })
+        );
+        expect((await run('2026-07-28', flag)).specificationStatus).toBe(
+          'pass'
+        );
+        expect(
+          (
+            await run('2025-11-25', {
+              type: 'object',
+              properties: { nested: flag },
+            })
+          ).specificationStatus
+        ).toBe('pass');
+      }
+    );
+  }
+});
