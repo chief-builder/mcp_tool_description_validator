@@ -16,6 +16,7 @@
   },
   "scripts": {
     "build": "tsup",
+    "verify:workflow": "node scripts/check-workflow.mjs",
     "assess": "npm run build && npm run verify:contracts",
     "verify:contracts": "node verification/check-validator.mjs && node verification/rule-pairs.mjs && node verification/acceptance.mjs",
     "pretest": "npm run build",

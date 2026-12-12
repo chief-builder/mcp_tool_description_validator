@@ -8,18 +8,23 @@ tool definitions. It reads tools from a JSON/YAML file or discovers them from a
 live MCP server, checks them against 57 rules for specification compliance,
 security, naming, LLM compatibility and agent ergonomics, and reports each
 finding with its provenance (specification, governance policy, or heuristic)
-plus a 0–100 maturity score. It runs as a CLI, a TypeScript library, or a small
+plus a 0–100 maturity score for nonempty catalogs. It runs as a CLI, a TypeScript library, or a small
 HTTP service, and emits human-readable, JSON, or SARIF 2.1.0 output for CI.
+
+## Guiding principle
+
+> Every product capability has an intent. Every significant behavior has a requirement. Every requirement has a verification method. Every published claim has evidence.
+
+Follow the [engineering workflow](workflow/PROJECT.md) to trace a change from
+[user need](workflow/PRODUCT.md) to [verification](workflow/VERIFICATION.md).
+See the [current roadmap](workflow/ROADMAP.md) for release status and open work.
 
 ## Why it matters
 
-An MCP tool's name, description and input schema are the only things a model
-sees when deciding whether and how to call it. Vague descriptions cause wrong
-tool choices, unbounded string and array parameters widen the attack surface,
-and schemas that break the specification are rejected by strict clients. This
-validator catches those problems before a server ships, and separates hard
-specification violations from policy and style advice so that a strict
-in-house policy is never reported as MCP noncompliance.
+Agents can use tool names, descriptions and schemas to decide when to call a tool
+and which arguments to supply. This validator distinguishes specification findings
+from team policy and writing advice. A clean static report alone cannot establish
+how often an agent will choose the right tool.
 
 ## Contents
 
@@ -181,9 +186,11 @@ import {
 const result = await validateFile('./tools.json');
 
 console.log(`Valid: ${result.valid}`);
-console.log(`MCP compliant: ${result.compliant}`);
+console.log(`Specification: ${result.specificationStatus}`);
 console.log(
-  `Maturity: ${result.summary.maturityScore}/100 (${result.summary.maturityLevel})`
+  result.summary.maturityScore === null
+    ? 'Maturity unavailable'
+    : `Maturity: ${result.summary.maturityScore}/100 (${result.summary.maturityLevel})`
 );
 for (const issue of result.issues) {
   console.log(`${issue.severity} ${issue.id}: ${issue.message} [${issue.tool}]`);
@@ -299,9 +306,10 @@ Three rules apply only to MCP 2026-07-28 and are skipped with
 headers). See [docs/RULES.md](docs/RULES.md) for every rule with examples.
 
 Each finding is tagged `specification`, `governance`, or `heuristic`. A result
-reports `compliant` (no specification errors) separately from `valid` (no
-errors under the active profile), so a strict policy is not presented as MCP
-noncompliance. Explicit `--rule` severity overrides win over the profile.
+reports `specificationStatus` as pass, fail or incomplete. Only pass sets
+`compliant` to true. A known violation takes precedence over incomplete checks.
+`valid` reports whether the effective policy has errors. Overrides can change
+that policy result. Empty catalogs have no maturity score or level.
 
 ## Maturity scoring
 

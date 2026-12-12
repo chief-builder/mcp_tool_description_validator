@@ -1,0 +1,58 @@
+[
+  {
+    "id": "SPEC-01",
+    "expected": "A skipped applicable check prevents a pass. A known violation still fails.",
+    "reference": "tests/unit/assessment.test.ts",
+    "method": "Run npm run check and inspect assessment boundaries.",
+    "status": "candidate"
+  },
+  {
+    "id": "SPEC-02",
+    "expected": "Both revisions reject absent icon sources and the legacy target rejects invalid execution metadata.",
+    "reference": "verification/check-validator.mjs",
+    "method": "Run npm run assess and inspect both revision controls.",
+    "status": "candidate"
+  },
+  {
+    "id": "SPEC-03",
+    "expected": "Reject repeated pagination cursors and catalogs exceeding 10,000 tools.",
+    "reference": "tests/unit/assessment.test.ts",
+    "method": "Run npm run check and inspect pagination cases.",
+    "status": "candidate"
+  },
+  {
+    "id": "POLICY-01",
+    "expected": "An empty catalog remains policy-valid with no numeric maturity.",
+    "reference": "tests/unit/assessment.test.ts",
+    "method": "Run npm run check and inspect the empty catalog assertion.",
+    "status": "candidate"
+  },
+  {
+    "id": "POLICY-02",
+    "expected": "Changing severity cannot erase an observed violation.",
+    "reference": "verification/mutations.mjs",
+    "method": "After building, run node verification/mutations.mjs and check the expected case IDs.",
+    "status": "candidate"
+  },
+  {
+    "id": "POLICY-03",
+    "expected": "The deletion description trigger fires and its explicit control stays clear.",
+    "reference": "verification/rule-pairs.mjs",
+    "method": "Run npm run assess and compare LLM-011 trigger and control.",
+    "status": "candidate"
+  },
+  {
+    "id": "POLICY-04",
+    "expected": "Reject invalid inline settings, conflicting CLI sources and unknown formats.",
+    "reference": "verification/acceptance.mjs",
+    "method": "Run npm run assess and inspect F13, F15 and F16.",
+    "status": "candidate"
+  },
+  {
+    "id": "EVAL-01",
+    "expected": "A replay grader distinguishes correct action from wrong IDs and false success.",
+    "reference": "workflow/experiments/protocol.md",
+    "method": "Freeze labeled reference traces, replay each and compare the grade with the expected outcome.",
+    "status": "planned"
+  }
+]

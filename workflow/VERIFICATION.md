@@ -1,0 +1,17 @@
+# Verification policy
+
+Use the [requirement register](requirements.json). Add a named requirement before changing a significant behavior. Every entry names a user capability, expected result and a reproducible method. A planned check can be a written procedure. A published result must also identify the revision, inputs, observed outcome and limitations.
+
+## Pull requests
+
+1. Run `npm ci` in a fresh checkout and `npm run check` for lint, format, types, build and coverage. Preserve the configured floors. Record any retries and resource changes.
+2. Run `npm run verify:workflow` for register integrity and local references. Run `npm run assess` for the built API, CLI, HTTP, paired controls and historical scenarios. The timing probe depends on host load.
+3. For affected logic, run `node verification/mutations.mjs` after building. Require the expected failing case for each mutation. The current script covers three selected changes. Do not run during a rebuild.
+4. For protocol findings, cite the exact target revision and clause and check both sides of the boundary. Exercise each affected interface. Keep policy overrides and observed contract violations separate.
+5. Require a rationale and review for changed expectations, scoring thresholds, fixture labels or benchmarks. Independent review requires a separate reviewer or separately controlled reference. Mark author-run checks honestly.
+
+## Release gates
+
+Verify Node 22.18+ and 24 in CI, package inventory, clean consumer installation, upgrade from v0.2, public types, sample CLI and HTTP results, transport limits, current dependency audits, links, migration guide and rollback. Record platform gaps and outstanding risks. Keep paid evaluations separate from deterministic builds.
+
+Use pass, fail, blocked or unverified for each check. Passing probes support only their sampled cases. Distinguish a reported result from a reviewer's decision to accept the change. See the [release record](releases/0.3.0/release-record.md).

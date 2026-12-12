@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check engineering workflow
+        run: npm run verify:workflow
+
       - name: Lint
         run: npm run lint
 
@@ -51,6 +54,10 @@ jobs:
 
       - name: Check published contracts and rule pairs
         run: npm run verify:contracts
+
+      - name: Verify targeted mutations
+        if: matrix.node == 24
+        run: node verification/mutations.mjs
 
       - name: Validate examples
         run: npm run validate:examples
