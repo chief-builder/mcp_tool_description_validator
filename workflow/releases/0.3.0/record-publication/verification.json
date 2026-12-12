@@ -1,0 +1,4 @@
+{
+  "kind": "wording",
+  "reason": "Record completed publication, support status and verified hashes in existing Markdown only. No change to procedures, tested code, dependencies, release tag or assets."
+}

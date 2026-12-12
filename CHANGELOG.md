@@ -7,7 +7,7 @@ contain breaking changes).
 
 ## Unreleased
 
-## 0.3.0 — pending release
+## [0.3.0](https://github.com/chief-builder/mcp_tool_description_validator/releases/tag/v0.3.0) - 2026-12-12
 
 See the [upgrade guide](docs/RELEASE-0.3.0.md) for the verdict matrix, TypeScript example and rollback steps.
 

@@ -1,6 +1,14 @@
-# 0.3.0 · Release preparation
+# 0.3.0 · Published December 12, 2026
 
-Status — prepared for review. [PR #25](https://github.com/chief-builder/mcp_tool_description_validator/pull/25) merged the functional changes into main at ce3e9de. The release branch stages versioning, documentation and verification only. No tag, GitHub release or registry publication has been made.
+The owner approved the reconciled candidate `576360f` for merge and GitHub publication. [PR #25](https://github.com/chief-builder/mcp_tool_description_validator/pull/25) delivered the functional changes. [PR #26](https://github.com/chief-builder/mcp_tool_description_validator/pull/26) merged the release into main. The annotated [v0.3.0 tag](https://github.com/chief-builder/mcp_tool_description_validator/releases/tag/v0.3.0) resolves to `203d6a36586fcb0be8302e43149fcb5bb30afc0f`, with the same Git tree as the approved candidate.
+
+## Publication evidence
+
+- [CI](https://github.com/chief-builder/mcp_tool_description_validator/actions/runs/49042656504), [code analysis](https://github.com/chief-builder/mcp_tool_description_validator/actions/runs/49042656075) and [Pages deployment](https://github.com/chief-builder/mcp_tool_description_validator/actions/runs/49042655371) succeeded after merge.
+- GitHub published the stable release at 23:55:39 UTC. Distribution was limited to GitHub. No npm publication occurred.
+- All 280 files in the named source ZIP matched the merged tree. The downloaded checksum manifest matched the local copy. Both downloaded archives passed SHA-256 verification, ZIP integrity passed, and the tarball declared 0.3.0.
+- Package SHA-256 — `16ed6da02d5e74d1d34bab615e96331859038ffbb9d7ff075aedbd34853ef885`
+- Source ZIP SHA-256 — `34f4dde92b503248eed7755f13727c1f028eaf41380c657df0e4d24c730a121a`
 
 ## Candidate evidence · December 12, 2026
 
@@ -12,7 +20,7 @@ The [candidate report](package-verification.json) identifies the tested package 
 
 ### Reconciliation before publication
 
-[Task notes](prepare-validator-release/notes.md) cover the earlier timing exception and dispositions. The candidate report supersedes the original package checksum. The changes are documentation, workflow and verification only. A separate verifier reassessment must cover the final diff before the draft advances.
+[Task notes](prepare-validator-release/notes.md) cover the earlier timing exception and dispositions. The candidate report supersedes the original package checksum. The changes are documentation, workflow and verification only. The [independent agent review](prepare-validator-release/verification.json) passed after corrections and the mutation rerun.
 
 | Evidence class | Scope and outcome |
 |---|---|
@@ -21,9 +29,9 @@ The [candidate report](package-verification.json) identifies the tested package 
 | Deliberate changes | Each of the 16 named changes in the candidate report caused the expected probe failure in a disposable bundle. The restored controls passed. This includes local live frame, response and aggregate limit tests. The shared deadline probe checks signal identity offline. |
 | External | Earlier full and production npm audits passed on the unchanged dependency lock. Public MCP endpoints, paid model calls and load testing were skipped because the scope is local protocol and release verification. The exact hosted results belong to the PR head. |
 
-## Next action
+## Closure
 
-Check the hosted results and review the release diff. Obtain approval for the exact release revision before merging and tagging. Confirm the release date, compare the final package against the recorded checksum, then prepare a GitHub release with the guide, archive and checksum. If packaged bytes change, rerun the upgrade and inventory checks and update the evidence. Registry publication is outside this plan.
+Release complete. The following rollback plan and dated notes preserve the decisions and findings from preparation.
 
 ## Rollback
 

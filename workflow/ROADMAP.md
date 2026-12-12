@@ -12,10 +12,10 @@ Direction — maintain standalone specification validation, configurable governa
 | Discovery and request limits | SPEC | Limits and timeout probes passed | Retain both transport checks |
 | Test reliability | All | Investigating | Repeated standard runs on identified hosts and CI matrix |
 | Package and upgrade | SPEC, POLICY | Candidate package passed | Recheck the final archive before tagging |
-| Reconcile workflow | All | Included in #26 | Verify reviewer evidence, diagrams, live checks and guard mutations |
-| Release | SPEC, POLICY | Held for approval | Review the final revision, CI and owner approval |
+| Reconcile workflow | All | Merged in #26 | Verify reviewer evidence, diagrams, live checks and guard mutations |
+| Release | SPEC, POLICY | Published on December 12, 2026 | Owner approved, main verified and assets checked |
 
-Resume from the [release record](releases/0.3.0/release-record.md). No hosted changes or release are implied by local status.
+See the [release record](releases/0.3.0/release-record.md) and [GitHub release](https://github.com/chief-builder/mcp_tool_description_validator/releases/tag/v0.3.0).
 
 ## Later milestones
 
@@ -29,4 +29,4 @@ Resume from the [release record](releases/0.3.0/release-record.md). No hosted ch
 
 ## Debt and open decisions
 
-Track legacy timeout parity, independent rule calibration, platform coverage and stale examples. Review the documented migration for the HTTP cap, nullable scores and duplicate handling before publishing. Require a separate review before making behavioral claims.
+Track legacy timeout parity, independent rule calibration, platform coverage and stale examples. The 0.3.0 guide covers the HTTP cap, nullable scores and duplicate handling. Require a separate review before making behavioral claims.
