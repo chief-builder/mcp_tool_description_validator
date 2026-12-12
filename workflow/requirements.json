@@ -54,5 +54,26 @@
     "reference": "workflow/experiments/protocol.md",
     "method": "Freeze labeled reference traces, replay each and compare the grade with the expected outcome.",
     "status": "planned"
+  },
+  {
+    "id": "SPEC-04",
+    "expected": "Modern HTTP response and stdio frame sizes through 8 MiB are accepted. Reject one byte over.",
+    "reference": "verification/discovery.mjs",
+    "method": "Run npm run verify:discovery after building. Compare both transports at the cap and \u00b11 byte.",
+    "status": "candidate"
+  },
+  {
+    "id": "SPEC-05",
+    "expected": "Modern discovery accepts at most 100 pages and 10,000 tools in aggregate. Stop on repeated cursors.",
+    "reference": "verification/discovery.mjs",
+    "method": "Run npm run verify:discovery with paginated controls and over-limit cases.",
+    "status": "candidate"
+  },
+  {
+    "id": "POLICY-05",
+    "expected": "Preserve nonempty sample policy outcomes across the upgrade and expose the new empty-catalog semantics.",
+    "reference": "verification/upgrade.mjs",
+    "method": "Run the two-package consumer rehearsal documented in workflow/VERIFICATION.md.",
+    "status": "candidate"
   }
 ]

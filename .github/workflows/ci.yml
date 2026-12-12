@@ -55,6 +55,9 @@ jobs:
       - name: Check published contracts and rule pairs
         run: npm run verify:contracts
 
+      - name: Verify HTTP and stdio discovery limits
+        run: npm run verify:discovery
+
       - name: Verify targeted mutations
         if: matrix.node == 24
         run: node verification/mutations.mjs

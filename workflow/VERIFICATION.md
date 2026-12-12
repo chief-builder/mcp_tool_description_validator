@@ -15,3 +15,9 @@ Use the [requirement register](requirements.json). Add a named requirement befor
 Verify Node 22.18+ and 24 in CI, package inventory, clean consumer installation, upgrade from v0.2, public types, sample CLI and HTTP results, transport limits, current dependency audits, links, migration guide and rollback. Record platform gaps and outstanding risks. Keep paid evaluations separate from deterministic builds.
 
 Use pass, fail, blocked or unverified for each check. Passing probes support only their sampled cases. Distinguish a reported result from a reviewer's decision to accept the change. See the [release record](releases/0.3.0/release-record.md).
+
+## Discovery and consumer rehearsal
+
+Run `npm run build` then `npm run verify:discovery` on a host that permits loopback HTTP and child processes. The script uses synthetic definitions only.
+
+For the upgrade test, prepare clean source directories for baseline 6759911 and the candidate. In each, run `npm ci`, `npm run build`, then `npm pack --ignore-scripts`. Keep exactly one matching tarball per directory. From the candidate run `node verification/upgrade.mjs /path/to/baseline /path/to/candidate`. The harness installs both in sequence in a temporary consumer, checks installed artifact bytes and runs a fixed fixture through the library, CLI and HTTP route. It uses lockfile metadata and removes the consumer on exit.
