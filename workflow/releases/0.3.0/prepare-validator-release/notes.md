@@ -13,3 +13,10 @@ The owner requested reconciliation on December 12, 2026. Preserve the approved p
 | Branch and release | Finish existing PR #26 as an adoption exception. Future tasks use matching task and branch names. Tag only main after approval. |
 
 The new concepts file and README affect the packaged archive. Discard the earlier candidate checksum for publication. Repeat packaging, upgrade, integrity and hosted checks. No v0.4 work or publication is included.
+
+## Independent findings at 5c3eaf4
+
+- Rebuild the archive and replace stale evidence after all packaged edits. Keep the package identity check in the upgrade rehearsal.
+- Correct the legacy timeout example and specify the HTTP depth and value limits including root, plus server-side model suppression in the guide, README, contract, architecture and changelog.
+- Expand deliberate changes to isolate CLI and library provider keys and URLs separately, HTTP provenance and model suppression, shared deadline and repeated cursor rejection. The offline deadline probe compares request signal identity. Live lab checks exercise the transports separately.
+- Require remaining risk and next action in the review record. Automated dependency updates follow the same verifier requirement. The existing draft is a timing exception only.

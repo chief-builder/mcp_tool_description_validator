@@ -27,7 +27,7 @@
 **Rejected**: Fastify (overkill for 2 endpoints), Express (slower, dated)
 **Request hardening**: The service has no authentication and treats request
 bodies as untrusted. `POST /validate` requires `Content-Type: application/json`
-(415), limits bodies to 1 MiB (413), and rejects malformed JSON, more than 1000
+(415), disables server-configured model analysis, checks 64 container levels and 50,000 values including the root (400), limits bodies to 1 MiB (413), and rejects malformed JSON, more than 1000
 tools, non-object tool elements, and invalid or `llm`-bearing request config
 (400). Internal failures return a generic 500 without details; no CORS headers
 are sent. Server config (`serve -c`) is loaded and validated once at startup,

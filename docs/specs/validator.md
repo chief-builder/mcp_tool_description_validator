@@ -434,7 +434,7 @@ mcp-validate tools.json --rule SEC-001=off
 mcp-validate tools.json --rule LLM-005=error   # unknown rule IDs or settings are rejected
 mcp-validate tools.json --profile governance
 
-# Live discovery timeout per operation (default 30000 ms)
+# Discovery timeout in ms (modern total, legacy per operation, default 30000)
 mcp-validate --server http://localhost:3000/mcp --timeout 10000
 
 # LLM analysis
@@ -466,7 +466,10 @@ use. It never searches the working directory for a config file per request
 is `""` in API responses. Request handling:
 
 - `Content-Type` must be `application/json` (otherwise `415`).
-- Bodies over 1 MiB are rejected (`413`).
+- Bodies over 1 MiB are rejected (`413`). More than 64 nested container levels
+  or 50,000 JSON values anywhere in the body return `400`. The root counts as
+  one level and one value.
+- HTTP suppresses model analysis even if enabled by server configuration.
 - Malformed JSON, a missing `tools` array, more than 1000 tools, or a
   non-object tool element is rejected with `400`.
 - `config` may override rules, output, `specVersion`,

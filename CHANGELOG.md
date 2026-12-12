@@ -13,6 +13,8 @@ See the [upgrade guide](docs/RELEASE-0.3.0.md) for the verdict matrix, TypeScrip
 
 ### Compatibility changes
 
+- HTTP validation suppresses server-configured model analysis and rejects requests above 64 container levels or 50,000 JSON values, counting the root.
+
 - Enforce the 2025-11-25 object requirement for top-level property schemas.
   Existing definitions using booleans can use the [legacy equivalents](docs/RULES.md).
 

@@ -220,7 +220,10 @@ The service has **no authentication**; it binds to `localhost` by default and
 is meant for local or trusted-network use. Requests are untrusted:
 
 - The body must be JSON (`415` otherwise), at most 1 MiB (`413`), with at most
-  1000 tool objects (`400`).
+  1000 tool objects (`400`). The entire body, including metadata, is limited
+  to 64 container levels and 50,000 JSON values including the root (`400`).
+- HTTP validation suppresses model analysis even when the startup configuration
+  enables it. Use a trusted CLI or library call for optional model analysis.
 - `config` may override `rules`, `output`, `specVersion`,
   `discoverySpecVersion` and `profile`. It is validated like a config file;
   unknown keys, unknown rule IDs, invalid severities, and any `llm` section are

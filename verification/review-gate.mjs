@@ -62,6 +62,8 @@ try {
     externalLive: 'skipped only for this fixture',
     cleanup: 'verified',
     approval: 'routine test',
+    residualRisk: 'fixture only',
+    nextAction: 'remove fixture',
     concept: false,
     security: false,
     protocol: false,

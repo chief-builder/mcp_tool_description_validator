@@ -4,7 +4,7 @@
 
 ## Working agreement
 
-This is a solo-maintained TypeScript project in stabilization. Work in focused branches and self-reviewed pull requests. Require green CI before merge. Hosted enforcement is unconfirmed. Maintain the latest release and publish manually. No automatic deployment. A workflow change needs a reason and owner agreement.
+This is a solo-maintained TypeScript project in stabilization. Work in focused branches and self-reviewed pull requests. Require green CI before merge. GitHub rules for main require pull requests, Node 22 and 24 checks, links and code scanning. The evidence check is part of the Node 24 job. Maintain the latest release and publish manually. No automatic deployment. A workflow change needs a reason and owner agreement.
 
 Start with the [product](PRODUCT.md), then the [roadmap](ROADMAP.md). Read the selected [playbook](PLAYBOOKS.md) and [verification policy](VERIFICATION.md). Compare current Git state with the task record. Preserve edits already in progress. The current roadmap owns status. Historical assessments and closed task records preserve what was known then.
 

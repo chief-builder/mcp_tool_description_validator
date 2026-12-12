@@ -46,6 +46,35 @@ try {
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
   for (const [before, after, expected, guard] of [
+    ['if (seen.has(next))', 'if (false)', 'cycle', true],
+    [
+      '      signal,',
+      '      signal: AbortSignal.timeout(timeout),',
+      'deadline',
+      true,
+    ],
+    [
+      'raw: { ...tool, source: void 0 }',
+      'raw: tool.source?.raw',
+      'source',
+      true,
+    ],
+    ['llm: void 0', 'llm: options.config.llm', 'noModel', true],
+    ...[
+      ['cli', '""'],
+      ['library', 'void 0'],
+    ].flatMap(([consumer, model]) => {
+      const original = 'model: ' + model + ', apiKey: void 0, baseUrl: void 0';
+      return [
+        ['Key', ', apiKey: void 0'],
+        ['URL', ', baseUrl: void 0'],
+      ].map(([suffix, field]) => [
+        original,
+        original.replace(field, ''),
+        consumer + suffix,
+        true,
+      ]);
+    }),
     ['if (depth > 64)', 'if (depth > 65)', 'depth', true],
     ['if (++count > 5e4)', 'if (++count > 50001)', 'count', true],
     [

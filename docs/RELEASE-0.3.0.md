@@ -29,6 +29,8 @@ node -e 'const r = require("./report.json"); if (!r.valid || r.specificationStat
 4. **Adjust live discovery.** Both revisions stop at 100 pages or 10,000 aggregate tools and reject repeated cursors. For 2026-07-28, reduce HTTP responses above 8 MiB (previously 10 MiB) and keep each stdio frame within 8 MiB. The default 30-second timeout covers the full modern listing. The legacy SDK still applies its timeout per operation. Reduce page size or increase the time budget as appropriate.
 5. **Recheck tool definitions.** For 2025-11-25, use an object root for output schemas and object definitions for direct input and output properties. Replace a direct boolean schema of `true` with `{}` and `false` with `{"not": {}}`. Review execution metadata and task support. Both revisions check icon structure. Deletion descriptions that omit the effect may receive an additional heuristic suggestion.
 
+6. **Check HTTP clients.** The service performs static validation even when its startup configuration enables model analysis. Move optional model requests to the trusted CLI or library. In addition to the default 1 MiB and 1,000-tool limits, the entire JSON body, including metadata, must fit within 64 container levels and 50,000 values counting the root. Excess depth or values return HTTP 400. Split large catalogs or remove unnecessary metadata.
+
 This display helper works with both versions.
 
 ```ts

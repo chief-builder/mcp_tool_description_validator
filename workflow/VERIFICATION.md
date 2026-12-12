@@ -46,4 +46,6 @@ Use one `workflow/releases/<version>/<task>/verification.json` per PR. See the 0
 
 Commit the record last. Run `node scripts/check-review.mjs "$(git rev-parse github/main)" "$(git rev-parse HEAD)"` using the current base ref for your checkout. CI reads the PR commits with full history. A changed implementation after review invalidates the record. CI checks structure and revision coverage. Reviewers verify identity, timing, scope classifications, accuracy and whether a wording exemption is justified. Hosted branch protection must require this check for server-side enforcement.
 
+Automated dependency PRs stay blocked until a maintainer verifies the update and supplies the record. If the bot branch cannot be edited, reproduce that update on a short-lived task branch and review it there. Do not bypass the check.
+
 The existing draft #26 gets a retrospective verifier pass before advancing. No record can retroactively satisfy the pre-PR timing rule for #25 or #26.

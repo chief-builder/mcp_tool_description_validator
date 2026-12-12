@@ -80,6 +80,8 @@ if (r.kind === 'wording') {
     'externalLive',
     'cleanup',
     'approval',
+    'residualRisk',
+    'nextAction',
   ])
     text(r[key], 'Missing evidence or skip reason for ' + key);
   for (const key of ['protocol', 'security', 'concept'])
