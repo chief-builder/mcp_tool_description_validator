@@ -59,7 +59,7 @@ try {
       'source',
       true,
     ],
-    ['llm: void 0', 'llm: options.config.llm', 'noModel', true],
+    ['llm: void 0', 'llm: options.config?.llm', 'noModel', true],
     ...[
       ['cli', '""'],
       ['library', 'void 0'],
@@ -135,7 +135,7 @@ try {
       after,
       expected,
       failed,
-      detected: failed.includes(expected),
+      detected: failed.includes(expected) && (!guard || failed.length === 1),
     });
   }
   console.log(JSON.stringify(rows, null, 2));
