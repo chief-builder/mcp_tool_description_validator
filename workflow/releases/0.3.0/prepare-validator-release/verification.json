@@ -1,0 +1,46 @@
+{
+  "kind": "review",
+  "author": "Codex implementation session",
+  "verifier": "Separate read-only verifier agent /root/verifier",
+  "revision": "faf44b122c7d852b435f04eef5253b61cc5104ee",
+  "verdict": "pass",
+  "method": "Reviewed the existing draft and sampled the merged baseline. Challenged HTTP and schema behavior. Compared all 39 packaged files and both digests. Rechecked the revised implementation at fc54c4a and final isolated mutation correction at faf44b1. Author confirmed the required 16-case rerun. This is an agent review, not a GitHub human approval.",
+  "approval": "Owner requested workflow alignment before publication. The earlier PR was already open. No pre-PR sign-off claimed, no runtime boundary changes and no release approval.",
+  "findings": [
+    {
+      "finding": "Previous archive evidence covered an older README and no concept diagrams.",
+      "answer": "Repacked b0c82d5 and retested the upgrade and fresh install. Verified archive contents, integrity and byte identity on repack. Later evidence and mutation scripts are outside the package.",
+      "status": "resolved"
+    },
+    {
+      "finding": "HTTP migration limits, suppression of model calls and revision-specific timeout details were incomplete.",
+      "answer": "Updated README, changelog, architecture, specification and migration guide. Documented 64 levels, 50,000 values and server-configured model suppression.",
+      "status": "resolved"
+    },
+    {
+      "finding": "Changes to configuration isolation, provenance, cursor and deadline checks lacked specific mutation evidence.",
+      "answer": "Added named probes and rechecked all guards. The first noModel mutation failed unrelated controls. The corrected version fails only noModel. All designated guard probes now require isolated failures.",
+      "status": "resolved"
+    },
+    {
+      "finding": "Review evidence did not require risk or next action. Automated dependency PRs needed a documented route.",
+      "answer": "Required both fields, added the maintainer path for automated PRs and tested the gate using temporary Git histories.",
+      "status": "resolved"
+    },
+    {
+      "finding": "The verifier rule was introduced after PRs 25 and 26 opened.",
+      "answer": "Recorded actual timing, completed a retrospective agent review, and applied the new evidence check to the open draft. Future qualifying tasks require a verifier before opening.",
+      "status": "accepted-risk"
+    }
+  ],
+  "protocol": true,
+  "security": true,
+  "concept": true,
+  "offline": "Passed 1,098 tests in the combined suite with two workers, 52 offline schema comparisons, workflow rejection controls and three Mermaid syntax checks. See package-verification.json in the parent directory.",
+  "localLive": "Passed: 20 modern and six legacy local transport checks over HTTP and stdio using the built client and running synthetic peers. No remote tool execution.",
+  "externalLive": "Skipped public servers and paid model endpoints because the lab covers both revisions locally. Earlier upstream schemas were pinned by hash.",
+  "mutations": "All 16 named mutations in package-verification.json detected and restored. Cursor, deadline, raw source, server model suppression, CLI and library key and URL isolation, depth, value count, HTTP bytes, stdio bytes, aggregate tools, two policy verdicts and duplicate identity.",
+  "cleanup": "No artificial load. Bounded foreground commands completed, tracked test sessions exited and the verifier started no background workers. Host-wide process enumeration was unavailable in the sandbox.",
+  "residualRisk": "CI verifies Git scope and required evidence. Reviewer identity, timing and applicability require human oversight. Earlier pre-PR timing cannot be recovered.",
+  "nextAction": "Recheck all hosted checks and the package checksum. Hold publication until the owner approves the final release revision."
+}
