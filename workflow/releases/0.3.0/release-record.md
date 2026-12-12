@@ -1,18 +1,22 @@
-# 0.3.0 · Development candidate
+# 0.3.0 · Release preparation
 
-Status — verifying. Base 6759911. Candidate imported at 1a58ebd on branch review/validator-correctness. Earlier changes predate this workflow. No historical approvals were inferred.
+Status — prepared for review. [PR #25](https://github.com/chief-builder/mcp_tool_description_validator/pull/25) merged the functional changes into main at ce3e9de. The release branch stages versioning, documentation and verification only. No tag, GitHub release or registry publication has been made.
 
-## Scope and review
+## Candidate evidence · December 12, 2026
 
-See the [roadmap](../../ROADMAP.md) and [candidate evidence](../../../docs/assessment/ROADMAP.md). Review the public API migration, disabled-check semantics, legacy execution constraints and proposed 8 MiB modern discovery cap. Independent review, hosted checks, development dependency review and platform coverage remain release gates. No tag or publication authorized.
+The [candidate report](package-verification.json) identifies the tested package contents, source, coverage, comparisons, audits and upgrade rehearsal. The [migration guide](../../../docs/RELEASE-0.3.0.md) describes changes to nullability, reporting, discovery limits, duplicate handling and legacy definitions. The earlier development evidence below used 0.2.0 metadata.
+
+- Author-run checks passed on Node 24.15.0. Both dependency audits reported zero findings. Build the project with the committed lockfile to reproduce the development overrides.
+- The packed consumer reported 0.3.0 through the CLI, library, health endpoint and HTTP results. Both sample tools passed with score 99 across the upgrade. The empty catalog now returns incomplete and null maturity.
+- A separate installation resolved dependencies without the project lockfile. The guide's strict TypeScript helper compiled. Live-provider analysis and exhaustive compatibility across all clients remain unverified.
+
+## Next action
+
+Check the hosted results and review the release diff. Obtain approval for the exact release revision before merging and tagging. Confirm the release date, compare the final package against the recorded checksum, then prepare a GitHub release with the guide, archive and checksum. If packaged bytes change, rerun the upgrade and inventory checks and update the evidence. Registry publication is outside this plan.
 
 ## Rollback
 
 Before release, withhold the candidate if policy verdicts drift unexpectedly, the package fails to install or known consumers break. If an issued version proves faulty, recommend pinning the last verified compatible version and prepare a corrective release. Preserve the failing fixture and published history.
-
-## Next action
-
-Review the current PR against the evidence below, including the development dependency overrides, nullable API and legacy schema correction. Check hosted results at the exact PR head before requesting release approval.
 
 ## December 12, 2026 · Verification after workflow adoption
 

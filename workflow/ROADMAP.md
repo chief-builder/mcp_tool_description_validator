@@ -6,13 +6,13 @@ Direction — maintain standalone specification validation, configurable governa
 
 | Task | Capability | State | Exit criterion |
 |---|---|---|---|
-| Adopt shared workflow | All | Review branch | Entry points agree, traceability checks pass and a fresh session can resume |
-| Verdicts and empty catalogs | SPEC | Review branch | Review API compatibility and failure precedence |
-| Rule and configuration corrections | POLICY | Review branch | Confirm overrides, rule controls and CLI rejection behavior |
-| Discovery and request limits | SPEC | Modern limits passed | Review legacy behavior and cleanup after timeouts |
+| Adopt shared workflow | All | Merged in #25 | Entry points agree, traceability checks pass and a fresh session can resume |
+| Verdicts and empty catalogs | SPEC | Merged in #25 | Review API compatibility and failure precedence |
+| Rule and configuration corrections | POLICY | Merged in #25 | Confirm overrides, rule controls and CLI rejection behavior |
+| Discovery and request limits | SPEC | Limits and timeout probes passed | Retain both transport checks |
 | Test reliability | All | Investigating | Repeated standard runs on identified hosts and CI matrix |
-| Package and upgrade | SPEC, POLICY | Runtime sample passed | Check external TypeScript consumers and migration guidance |
-| Release | SPEC, POLICY | Waiting | Independent review, audits, platform results, owner approval |
+| Package and upgrade | SPEC, POLICY | Candidate package passed | Recheck the final archive before tagging |
+| Release | SPEC, POLICY | Prepared for review | Review the final revision, CI and owner approval |
 
 Resume from the [release record](releases/0.3.0/release-record.md). No hosted changes or release are implied by local status.
 
@@ -28,4 +28,4 @@ Resume from the [release record](releases/0.3.0/release-record.md). No hosted ch
 
 ## Debt and open decisions
 
-Track legacy timeout parity, independent rule calibration, platform coverage and stale examples. Resolve the proposed HTTP cap reduction, nullable scores and duplicate-name compatibility before publishing. Require a separate review before making behavioral claims.
+Track legacy timeout parity, independent rule calibration, platform coverage and stale examples. Review the documented migration for the HTTP cap, nullable scores and duplicate handling before publishing. Require a separate review before making behavioral claims.
