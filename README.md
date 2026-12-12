@@ -19,6 +19,8 @@ Follow the [engineering workflow](workflow/PROJECT.md) to trace a change from
 [user need](workflow/PRODUCT.md) to [verification](workflow/VERIFICATION.md).
 See the [current roadmap](workflow/ROADMAP.md) for release status and open work.
 
+[Explore the decision and discovery diagrams](docs/concepts/README.md).
+
 ## Why it matters
 
 Agents can use tool names, descriptions and schemas to decide when to call a tool
@@ -218,7 +220,10 @@ The service has **no authentication**; it binds to `localhost` by default and
 is meant for local or trusted-network use. Requests are untrusted:
 
 - The body must be JSON (`415` otherwise), at most 1 MiB (`413`), with at most
-  1000 tool objects (`400`).
+  1000 tool objects (`400`). The entire body, including metadata, is limited
+  to 64 container levels and 50,000 JSON values including the root (`400`).
+- HTTP validation suppresses model analysis even when the startup configuration
+  enables it. Use a trusted CLI or library call for optional model analysis.
 - `config` may override `rules`, `output`, `specVersion`,
   `discoverySpecVersion` and `profile`. It is validated like a config file;
   unknown keys, unknown rule IDs, invalid severities, and any `llm` section are
@@ -391,12 +396,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and
 
 ## Project status and limitations
 
-Pre-1.0 (version 0.2.0); the API and rule set may change. See
-[CHANGELOG.md](CHANGELOG.md).
+Version 0.3.0 is pre-1.0. See the [migration guide](docs/RELEASE-0.3.0.md) and
+[change history](CHANGELOG.md).
 
 - Not published to npm; install from source.
-- Supports MCP revisions 2025-11-25 and 2026-07-28 (the latest released
-  revision as of 2026-10-02).
+- Supports MCP revisions 2025-11-25 and 2026-07-28.
 - Live discovery only lists tools, and only without authentication. Servers
   whose `tools/list` requires credentials must be validated from an exported
   file. The validator does not implement `server/discover`.
@@ -421,8 +425,8 @@ Pre-1.0 (version 0.2.0); the API and rule set may change. See
 
 [MIT](LICENSE)
 
-## Unreleased assessment changes
+## Verification
 
 See the [assessment and release roadmap](docs/assessment/ROADMAP.md) for the
-migration guide, evidence and proposed release gates. Run `npm run assess`
+historical evidence and proposed release gates. Run `npm run assess`
 from a source checkout to build and replay the public checks.

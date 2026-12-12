@@ -1,0 +1,124 @@
+{
+  "source": "b0c82d51fa40bce8f3136f19394caed0d2940b97",
+  "baseline": "6759911f0728772223772259a06deb799942c21c",
+  "platform": "macOS arm64",
+  "node": "v24.15.0",
+  "npm": "11.12.1",
+  "package": {
+    "version": "0.3.0",
+    "name": "mcp-tool-description-validator-0.3.0.tgz",
+    "bytes": 230356,
+    "files": 39,
+    "sha256": "16ed6da02d5e74d1d34bab615e96331859038ffbb9d7ff075aedbd34853ef885",
+    "integrity": "sha512-SxU5x/oHEBwcz4OxAxzm1xwQ++ZDK5SJTgHc793jtg1GK1i5nVCOVKfSK/gWaNd6FLtRDOf5UBnuWCiz4rTSAg=="
+  },
+  "tests": 1098,
+  "testFiles": 74,
+  "coverage": {
+    "lines": 93.11,
+    "statements": 92.43,
+    "functions": 93.65,
+    "branches": 86.49
+  },
+  "regressions": 37,
+  "rulePairs": 57,
+  "acceptance": {
+    "runtime": "v24.15.0",
+    "platform": "darwin",
+    "rows": {
+      "F01": "pass",
+      "F02": "pass",
+      "F03": "pass",
+      "F04": "pass",
+      "F05": "pass",
+      "F06": "pass",
+      "F07": "pass",
+      "F08": "pass",
+      "F09": "pass",
+      "F10": "pass",
+      "F11": "pass",
+      "F12": "pass",
+      "F13": "pass",
+      "F14": "pass",
+      "F15": "pass",
+      "F16": "pass",
+      "F17": "pass",
+      "F18": "pass",
+      "F19": "pass",
+      "F20": "pass",
+      "N01": "pass",
+      "N02": "pass",
+      "N03": "pass",
+      "N04": "pass",
+      "N05": "pass",
+      "N10": "pass"
+    },
+    "samples": [2.07, 2.26, 2.45, 1.78, 1.98],
+    "median": 2.07
+  },
+  "discovery": 20,
+  "mutations": 16,
+  "referenceComparisons": {
+    "2025-11-25": 26,
+    "2026-07-28": 26
+  },
+  "audits": {
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "full": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "upgrade": [
+    {
+      "versions": ["0.2.0", "0.2.0", "0.2.0"],
+      "valid": true,
+      "count": 2,
+      "score": 99,
+      "http": 200,
+      "apiValid": true,
+      "empty": [true, 100, null]
+    },
+    {
+      "versions": ["0.3.0", "0.3.0", "0.3.0"],
+      "valid": true,
+      "count": 2,
+      "score": 99,
+      "http": 200,
+      "apiValid": true,
+      "empty": [false, null, "incomplete"]
+    }
+  ],
+  "freshInstall": "pass",
+  "strictTypeScriptExample": "pass",
+  "legacyLive": 6,
+  "mutationChecks": [
+    "cycle",
+    "deadline",
+    "source",
+    "noModel",
+    "cliKey",
+    "cliURL",
+    "libraryKey",
+    "libraryURL",
+    "depth",
+    "count",
+    "http-bytes-8388609",
+    "stdio-bytes-8388609",
+    "http-tools-10001",
+    "file no unconditional pass warning",
+    "HTTP no unconditional pass false",
+    "duplicate names via repeated object"
+  ]
+}

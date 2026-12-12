@@ -27,7 +27,7 @@
 **Rejected**: Fastify (overkill for 2 endpoints), Express (slower, dated)
 **Request hardening**: The service has no authentication and treats request
 bodies as untrusted. `POST /validate` requires `Content-Type: application/json`
-(415), limits bodies to 1 MiB (413), and rejects malformed JSON, more than 1000
+(415), disables server-configured model analysis, checks 64 container levels and 50,000 values including the root (400), limits bodies to 1 MiB (413), and rejects malformed JSON, more than 1000
 tools, non-object tool elements, and invalid or `llm`-bearing request config
 (400). Internal failures return a generic 500 without details; no CORS headers
 are sent. Server config (`serve -c`) is loaded and validated once at startup,
@@ -71,7 +71,7 @@ validation of Google's Drive MCP endpoint.
 ### 7. Provenance-aware results
 
 **Choice**: Every runtime finding is labeled `specification`, `governance`, or
-`heuristic`; reports expose both `compliant` and `valid`.
+`heuristic`; reports expose `specificationStatus` (pass, fail or incomplete), its pass flag `compliant`, and the configured policy outcome `valid`.
 **Why**: Strict defensive policy and name/text heuristics must not be presented
 as MCP specification failures.
 
@@ -271,7 +271,7 @@ mcp_tool_description_validator/
 ```json
 {
   "name": "mcp-tool-description-validator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "exports": {
     ".": {

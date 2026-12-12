@@ -41,6 +41,8 @@ try {
       type: 'module',
       dependencies: { [name]: resolved },
     };
+    assert.equal(lock.version, meta.version);
+    assert.equal(lock.packages[''].version, meta.version);
     lock.name = consumer.name;
     lock.packages[''] = consumer;
     const {
@@ -84,6 +86,9 @@ try {
         join(installed, 'examples/polished-tools.json'),
         join(work, 'tools.json')
       );
+    const entry = join(installed, 'bin/mcp-validate.js');
+    assert.equal(json(join(installed, 'package.json')).version, version);
+    assert.equal(run(process.execPath, [entry, '--version']).trim(), version);
     const cli = JSON.parse(
       run(process.execPath, [
         join(installed, 'bin/mcp-validate.js'),
@@ -103,12 +108,16 @@ try {
     const tools=JSON.parse(readFileSync('tools.json','utf8')).tools
     const r=await validateFile('tools.json',{discoverConfig:false})
     const e=await validate([],{discoverConfig:false})
-    const api=await createApp({logger:()=>{}}).request('/validate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tools})})
+    const app=createApp({logger:()=>{}})
+    const health=await (await app.request('/health')).json()
+    const api=await app.request('/validate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tools})})
     const h=await api.json()
-    console.log(JSON.stringify({valid:r.valid,count:r.summary.totalTools,score:r.summary.maturityScore,http:api.status,apiValid:h.valid,empty:[e.compliant,e.summary.maturityScore,e.specificationStatus]}))
+    console.log(JSON.stringify({versions:[health.version,r.metadata.validatorVersion,h.metadata.validatorVersion],valid:r.valid,count:r.summary.totalTools,score:r.summary.maturityScore,http:api.status,apiValid:h.valid,empty:[e.compliant,e.summary.maturityScore,e.specificationStatus]}))
     `,
       ])
     );
+    assert.equal(cli.metadata.validatorVersion, version);
+    assert.deepEqual(result.versions, [version, version, version]);
     assert.equal(cli.valid, true);
     assert.equal(result.valid, true);
     assert.equal(result.apiValid, true);
@@ -121,7 +130,10 @@ try {
   const [before, after] = outputs;
   assert.deepEqual(before.empty, [true, 100, null]);
   assert.deepEqual(after.empty, [false, null, 'incomplete']);
-  assert.deepEqual({ ...before, empty: after.empty }, after);
+  assert.deepEqual(
+    { ...before, versions: after.versions, empty: after.empty },
+    after
+  );
   console.log(JSON.stringify(outputs, null, 2));
 } finally {
   rmSync(work, { recursive: true, force: true });

@@ -7,7 +7,13 @@ contain breaking changes).
 
 ## Unreleased
 
-### Candidate changes
+## 0.3.0 — pending release
+
+See the [upgrade guide](docs/RELEASE-0.3.0.md) for the verdict matrix, TypeScript example and rollback steps.
+
+### Compatibility changes
+
+- HTTP validation suppresses server-configured model analysis and rejects requests above 64 container levels or 50,000 JSON values, counting the root.
 
 - Enforce the 2025-11-25 object requirement for top-level property schemas.
   Existing definitions using booleans can use the [legacy equivalents](docs/RULES.md).
@@ -17,11 +23,16 @@ contain breaking changes).
 - Empty catalogs have null maturity score and level. The name-keyed analysis
   helper rejects duplicate names. Invalid inline settings and ambiguous CLI
   inputs now fail early.
+
+### Corrections and verification
+
+- Added regression checks, paired rule fixtures, external schema comparisons, discovery boundary tests and a packaged upgrade rehearsal.
+- Updated the dependency lock and scoped development overrides for the filesystem sample and build tooling.
 - Correct icon, legacy schema, duplicate and deletion checks. Preserve SARIF
   file locations and derive HTTP validation facts from the submitted tools.
 - Limit discovery to 10,000 tools and reject cursor cycles. Modern discovery
   uses a total timeout and 8 MiB per HTTP response or stdio frame. The previous
-  HTTP cap was 10 MiB. See the [migration notes](docs/assessment/ROADMAP.md).
+  HTTP cap was 10 MiB. See the [migration notes](docs/RELEASE-0.3.0.md).
 
 ## 0.2.0 - 2026-10-02
 

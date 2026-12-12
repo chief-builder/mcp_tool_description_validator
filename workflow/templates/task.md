@@ -17,3 +17,7 @@ State observable behavior, non-goals, compatibility, risks and decisions requiri
 ## Review and handoff
 
 Record changes to expectations, reviewer, disputed findings, remaining risk, revision and next action. Separate local success from independent confirmation.
+
+## Required before review
+
+Document any sensitive plan approval. Include changed concepts and diagram paths, online and local protocol runs, exact deliberate mutations and controls, and skips with reasons. Record machine limits and cleanup. Use the evidence format in [the verification policy](../VERIFICATION.md). Answer each independent finding and identify the reviewed revision. Wording-only exemptions require a rationale.
