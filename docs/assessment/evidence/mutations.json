@@ -1,0 +1,31 @@
+[
+  {
+    "before": "(i.originalSeverity ?? i.severity)",
+    "after": "i.severity",
+    "expected": "file no unconditional pass warning",
+    "failed": [
+      "file no unconditional pass warning",
+      "HTTP no unconditional pass warning"
+    ],
+    "detected": true
+  },
+  {
+    "before": "skippedSpecificationRules.length > 0",
+    "after": "false",
+    "expected": "HTTP no unconditional pass false",
+    "failed": [
+      "file no unconditional pass false",
+      "HTTP no unconditional pass false"
+    ],
+    "detected": true
+  },
+  {
+    "before": "ctx.toolIndex ?? ctx.allTools.indexOf(tool)",
+    "after": "ctx.allTools.indexOf(tool)",
+    "expected": "duplicate names via repeated object",
+    "failed": [
+      "duplicate names via repeated object"
+    ],
+    "detected": true
+  }
+]

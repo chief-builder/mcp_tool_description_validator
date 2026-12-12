@@ -47,9 +47,12 @@ export function collectRules(
   }
   const id = value.slice(0, eqIndex);
   const setting = value.slice(eqIndex + 1);
-  if (id && setting) {
-    previous[id] = setting;
-  }
+  Object.defineProperty(previous, id, {
+    value: setting,
+    enumerable: true,
+    configurable: true,
+    writable: true,
+  });
   return previous;
 }
 
@@ -103,7 +106,9 @@ export function enableLLM(
     ...configured,
     enabled: true,
     ...(provider ? { provider } : {}),
-    ...(switchingProvider ? { model: '' } : {}),
+    ...(switchingProvider
+      ? { model: '', apiKey: undefined, baseUrl: undefined }
+      : {}),
   });
 }
 
@@ -147,6 +152,8 @@ async function runValidation(
   file: string | undefined,
   options: CLIOptions
 ): Promise<void> {
+  if (file && options.server)
+    throw new Error('Provide either a file or --server, never both');
   // Must have either file or --server
   if (!file && !options.server) {
     console.error(
@@ -241,7 +248,11 @@ program
   .enablePositionalOptions()
   .argument('[file]', 'Tool definition file to validate (JSON or YAML)')
   .option('-s, --server <url>', 'Validate tools from a live MCP server')
-  .option('-f, --format <format>', 'Output format: human, json, sarif', 'human')
+  .addOption(
+    new Option('-f, --format <format>', 'Output format')
+      .choices(['human', 'json', 'sarif'])
+      .default('human')
+  )
   .option('-c, --config <path>', 'Path to config file')
   .addOption(
     new Option(
@@ -269,7 +280,7 @@ program
   )
   .option(
     '--timeout <ms>',
-    'Live discovery timeout per operation, in milliseconds (default: 30000)',
+    'Live discovery timeout in ms (modern total, legacy per operation) (default: 30000)',
     parseTimeout
   )
   .option('--llm', 'Enable LLM-assisted analysis')
@@ -301,7 +312,7 @@ program
   .option('-h, --host <host>', 'Host to bind to', DEFAULT_HOST)
   .option('-c, --config <path>', 'Path to config file')
   .action(async (options: { port: string; host: string; config?: string }) => {
-    const port = Number.parseInt(options.port, 10);
+    const port = /^\d+$/.test(options.port) ? Number(options.port) : NaN;
     if (Number.isNaN(port) || port < 0 || port > 65535) {
       console.error(chalk.red('Error:'), `Invalid port: ${options.port}`);
       process.exitCode = 2;

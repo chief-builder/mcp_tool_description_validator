@@ -8,18 +8,23 @@ tool definitions. It reads tools from a JSON/YAML file or discovers them from a
 live MCP server, checks them against 57 rules for specification compliance,
 security, naming, LLM compatibility and agent ergonomics, and reports each
 finding with its provenance (specification, governance policy, or heuristic)
-plus a 0–100 maturity score. It runs as a CLI, a TypeScript library, or a small
+plus a 0–100 maturity score for nonempty catalogs. It runs as a CLI, a TypeScript library, or a small
 HTTP service, and emits human-readable, JSON, or SARIF 2.1.0 output for CI.
+
+## Guiding principle
+
+> Every product capability has an intent. Every significant behavior has a requirement. Every requirement has a verification method. Every published claim has evidence.
+
+Follow the [engineering workflow](workflow/PROJECT.md) to trace a change from
+[user need](workflow/PRODUCT.md) to [verification](workflow/VERIFICATION.md).
+See the [current roadmap](workflow/ROADMAP.md) for release status and open work.
 
 ## Why it matters
 
-An MCP tool's name, description and input schema are the only things a model
-sees when deciding whether and how to call it. Vague descriptions cause wrong
-tool choices, unbounded string and array parameters widen the attack surface,
-and schemas that break the specification are rejected by strict clients. This
-validator catches those problems before a server ships, and separates hard
-specification violations from policy and style advice so that a strict
-in-house policy is never reported as MCP noncompliance.
+Agents can use tool names, descriptions and schemas to decide when to call a tool
+and which arguments to supply. This validator distinguishes specification findings
+from team policy and writing advice. A clean static report alone cannot establish
+how often an agent will choose the right tool.
 
 ## Contents
 
@@ -101,8 +106,9 @@ pagination, validates JSON-RPC 2.0 envelopes and response IDs, requires valid
 `ttlMs` and `cacheScope` hints on every page, and preserves structured protocol
 errors (`HeaderMismatchError`, `UnsupportedProtocolVersionError`). The
 2025-11-25 path uses the official SDK's initialization flow. Discovery is
-bounded: per-operation timeout (default 30 s), at most 100 pages, 10 MiB per
-HTTP response, and no HTTP redirects. The validator only lists tools: it never
+bounded to 100 pages and 10,000 tools. Modern discovery limits each HTTP
+response or stdio frame to 8 MiB and uses a total timeout (default 30 s).
+Legacy discovery applies the timeout per operation. Modern HTTP rejects redirects. The validator only lists tools: it never
 calls `tools/call` or `server/discover`.
 
 ## Usage
@@ -156,7 +162,7 @@ mcp-validate serve --port 8080
 | `--spec-version <version>` | MCP revision to validate against: `2026-07-28` (default) or `2025-11-25` |
 | `--discovery-spec-version <version>` | MCP revision used for live discovery; defaults to `--spec-version` |
 | `--profile <profile>` | `governance` (default, strict policy) or `compliance` (non-specification errors become warnings) |
-| `--timeout <ms>` | Live discovery timeout per operation (default 30000) |
+| `--timeout <ms>` | Live discovery timeout, modern total or legacy per operation (default 30000) |
 | `--llm` | Enable LLM-assisted analysis |
 | `--llm-provider <provider>` | `anthropic` (default), `openai`, or `ollama` |
 | `-v, --verbose` | Show suggestions and LLM detail |
@@ -180,9 +186,11 @@ import {
 const result = await validateFile('./tools.json');
 
 console.log(`Valid: ${result.valid}`);
-console.log(`MCP compliant: ${result.compliant}`);
+console.log(`Specification: ${result.specificationStatus}`);
 console.log(
-  `Maturity: ${result.summary.maturityScore}/100 (${result.summary.maturityLevel})`
+  result.summary.maturityScore === null
+    ? 'Maturity unavailable'
+    : `Maturity: ${result.summary.maturityScore}/100 (${result.summary.maturityLevel})`
 );
 for (const issue of result.issues) {
   console.log(`${issue.severity} ${issue.id}: ${issue.message} [${issue.tool}]`);
@@ -298,9 +306,10 @@ Three rules apply only to MCP 2026-07-28 and are skipped with
 headers). See [docs/RULES.md](docs/RULES.md) for every rule with examples.
 
 Each finding is tagged `specification`, `governance`, or `heuristic`. A result
-reports `compliant` (no specification errors) separately from `valid` (no
-errors under the active profile), so a strict policy is not presented as MCP
-noncompliance. Explicit `--rule` severity overrides win over the profile.
+reports `specificationStatus` as pass, fail or incomplete. Only pass sets
+`compliant` to true. A known violation takes precedence over incomplete checks.
+`valid` reports whether the effective policy has errors. Overrides can change
+that policy result. Empty catalogs have no maturity score or level.
 
 ## Maturity scoring
 
@@ -411,3 +420,9 @@ Pre-1.0 (version 0.2.0); the API and rule set may change. See
 ## License
 
 [MIT](LICENSE)
+
+## Unreleased assessment changes
+
+See the [assessment and release roadmap](docs/assessment/ROADMAP.md) for the
+migration guide, evidence and proposed release gates. Run `npm run assess`
+from a source checkout to build and replay the public checks.

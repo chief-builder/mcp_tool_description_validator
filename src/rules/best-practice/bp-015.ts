@@ -150,7 +150,7 @@ const rule: Rule = {
   check(tool, ctx: RuleContext) {
     const issues: ValidationIssue[] = [];
 
-    const index = ctx.allTools.indexOf(tool);
+    const index = ctx.toolIndex ?? ctx.allTools.indexOf(tool);
     if (index <= 0) {
       return issues;
     }

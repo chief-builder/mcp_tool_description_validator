@@ -17,6 +17,7 @@ import { resolveConfig, type ConfigOverrides } from './config.js';
 import { loadRules } from './rule-loader.js';
 import {
   executeRules,
+  checksSpecification,
   aggregateResults,
   flattenIssues,
 } from './rule-engine.js';
@@ -41,7 +42,7 @@ export interface ValidateOptions {
    * plus `config`, e.g. when the caller has already resolved its config.
    */
   discoverConfig?: boolean;
-  /** Live discovery: per-operation timeout in milliseconds (default 30000). */
+  /** Live discovery timeout (modern total, legacy per operation) in milliseconds (default 30000). */
   timeout?: number;
   /** Reproducibility context for live-server discovery. */
   runContext?: {
@@ -95,14 +96,19 @@ export async function validate(
 
   // Load enabled rules based on config and targeted spec version
   const specVersion = config.specVersion ?? DEFAULT_MCP_SPEC_VERSION;
-  const rules = await loadRules(config.rules, specVersion);
+  const applicable = await loadRules({}, specVersion);
+  const skippedSpecificationRules = applicable
+    .filter((r) => config.rules[r.id] === false && checksSpecification(r))
+    .map((r) => r.id);
+  const rules = applicable.filter((r) => config.rules[r.id] !== false);
 
   // Execute rules against all tools
   const toolResults = executeRules(
     tools,
     rules,
     config.rules,
-    config.profile ?? 'governance'
+    config.profile ?? 'governance',
+    specVersion
   );
 
   // Build per-tool results
@@ -119,11 +125,16 @@ export async function validate(
   // package, network error) must not discard the static results.
   let llmAnalysisUsed = false;
   let llmAnalysisError: string | undefined;
-  if (config.llm?.enabled) {
+  if (config.llm?.enabled && tools.length) {
     try {
-      const analyses = await analyzeTools(tools, { config: config.llm });
-      for (const toolResult of toolValidationResults) {
-        const analysis = analyses.get(toolResult.name);
+      // Keep positional identity even when several entries share a name.
+      const analyses = [];
+      for (const tool of tools) {
+        const single = await analyzeTools([tool], { config: config.llm });
+        analyses.push(single.get(tool.name));
+      }
+      for (const [index, toolResult] of toolValidationResults.entries()) {
+        const analysis = analyses[index];
         if (analysis) {
           toolResult.llmAnalysis = analysis;
         }
@@ -137,10 +148,23 @@ export async function validate(
   // Aggregate summary statistics
   const summary = aggregateResults(toolResults);
   const allIssues = flattenIssues(toolResults);
-  const compliant = !allIssues.some(
-    (issue) =>
-      issue.provenance === 'specification' && issue.severity === 'error'
+  // A policy may accept a known violation. It cannot certify a skipped check.
+  const violation = allIssues.some(
+    (i) =>
+      i.provenance === 'specification' &&
+      !i.incomplete &&
+      (i.originalSeverity ?? i.severity) === 'error'
   );
+  const incomplete =
+    tools.length === 0 ||
+    skippedSpecificationRules.length > 0 ||
+    allIssues.some((i) => i.incomplete);
+  const specificationStatus = violation
+    ? 'fail'
+    : incomplete
+      ? 'incomplete'
+      : 'pass';
+  const compliant = specificationStatus === 'pass';
 
   // Build metadata
   const metadata: ValidationMetadata = {
@@ -167,6 +191,8 @@ export async function validate(
   return {
     valid: summary.issuesBySeverity.error === 0,
     compliant,
+    specificationStatus,
+    skippedSpecificationRules,
     summary,
     issues: allIssues,
     tools: toolValidationResults,

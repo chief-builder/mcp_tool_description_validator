@@ -24,7 +24,7 @@ const rule: Rule = {
   documentation:
     'https://modelcontextprotocol.io/specification/2026-07-28/server/tools#tool',
 
-  check(tool, _ctx) {
+  check(tool, ctx) {
     const issues: ValidationIssue[] = [];
     const raw = tool as unknown as Record<string, unknown>;
 
@@ -37,10 +37,64 @@ const rule: Rule = {
         tool: typeof tool.name === 'string' ? tool.name : '(unnamed)',
         path,
         suggestion,
-        documentation: this.documentation,
+        documentation:
+          ctx.specVersion === '2025-11-25'
+            ? 'https://modelcontextprotocol.io/specification/2025-11-25/schema#tool'
+            : this.documentation,
       });
     };
 
+    if (ctx.specVersion === '2025-11-25') {
+      if (
+        isSchemaObject(raw.outputSchema) &&
+        raw.outputSchema.type !== 'object'
+      ) {
+        emit(
+          'outputSchema.type',
+          'Legacy outputSchema must have type "object"',
+          'Use an object root for this revision'
+        );
+      }
+      // The legacy Tool definition constrains only direct property entries.
+      for (const field of ['inputSchema', 'outputSchema'] as const) {
+        const schema = raw[field];
+        if (!isSchemaObject(schema) || !isSchemaObject(schema.properties))
+          continue;
+        for (const [name, value] of Object.entries(schema.properties)) {
+          // SCH-004 already reports non-schema primitives.
+          if (typeof value === 'boolean') {
+            emit(
+              field + '.properties.' + name,
+              'Legacy MCP requires an object for each top-level property schema',
+              value
+                ? 'Use {} to allow any value'
+                : 'Use {"not": {}} to reject all values'
+            );
+          }
+        }
+      }
+      const execution = raw.execution;
+      if (execution !== undefined) {
+        if (!isSchemaObject(execution))
+          emit(
+            'execution',
+            'Legacy execution metadata must be an object',
+            'Use a ToolExecution object'
+          );
+        else if (
+          execution.taskSupport !== undefined &&
+          !['forbidden', 'optional', 'required'].includes(
+            execution.taskSupport as string
+          )
+        ) {
+          emit(
+            'execution.taskSupport',
+            'Invalid task support setting',
+            'Choose forbidden, optional or required'
+          );
+        }
+      }
+    }
     if (raw.title !== undefined && typeof raw.title !== 'string') {
       emit(
         'title',
