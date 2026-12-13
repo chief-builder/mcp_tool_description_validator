@@ -15,9 +15,11 @@ try {
     cpSync(f, join(temp, f), { recursive: true });
   const run = (target) => {
     if (target) {
-      const args = target.includes('-')
-        ? ['verification/discovery.mjs', '--probe', target]
-        : ['verification/guard-probes.mjs'];
+      const args = target.startsWith('policy')
+        ? ['verification/policy-guards.mjs']
+        : target.includes('-')
+          ? ['verification/discovery.mjs', '--probe', target]
+          : ['verification/guard-probes.mjs'];
       const probe = spawnSync(process.execPath, args, {
         cwd: temp,
         encoding: 'utf8',
@@ -46,6 +48,30 @@ try {
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
   for (const [before, after, expected, guard] of [
+    [
+      'z.literal(1, { error: "Expected policyVersion 1" })',
+      'z.union([z.literal(1), z.literal("1")])',
+      'policyString',
+      true,
+    ],
+    [
+      'policyVersionSchema.safeParse(policyVersion)',
+      'policyVersionSchema.safeParse(undefined)',
+      'policyBase',
+      true,
+    ],
+    [
+      'requestConfigSchema.safeParse(raw)',
+      'requestConfigSchema.safeParse({...raw,policyVersion:1})',
+      'policyRequest',
+      true,
+    ],
+    [
+      'userConfigSchema.omit({ llm: true })',
+      'userConfigSchema',
+      'policyLLM',
+      true,
+    ],
     ['if (seen.has(next))', 'if (false)', 'cycle', true],
     [
       '      signal,',

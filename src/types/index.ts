@@ -326,6 +326,9 @@ export type ValidationProfile = 'compliance' | 'governance';
  * Complete validator configuration.
  */
 export interface ValidatorConfig {
+  /** Configuration grammar, independent of the target MCP revision. */
+  policyVersion?: 1;
+
   /** Rule configuration: enable/disable rules and override severities */
   rules: RuleConfig;
 

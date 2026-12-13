@@ -79,3 +79,22 @@ flowchart TD
     F --> G["Inspect specification status"]
     F --> H["Inspect effective severity and policy verdict"]
 ```
+
+## Policy format selection
+
+[Phase 2 design](../../workflow/tasks/versioned-policy/README.md) · Apply the check separately to each configuration source before combining settings.
+
+```mermaid
+flowchart TD
+    A["Read a configuration layer"] --> B{"policyVersion"}
+    B -->|Absent| C["Existing format"]
+    B -->|Numeric 1| D["Version 1 format"]
+    B -->|Other| E["Reject this source"]
+    C --> F{"Allowed fields and values for this source?"}
+    D --> F
+    F -->|No| E
+    F -->|Yes| G{"More layers?"}
+    G -->|Yes| A
+    G -->|No| H["Apply existing precedence"]
+    H --> I["Use the selected MCP revision and profile"]
+```

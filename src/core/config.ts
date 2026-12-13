@@ -134,7 +134,25 @@ const rulesSchema = z
     }
   });
 
+const policyVersionSchema = z
+  .literal(1, { error: 'Expected policyVersion 1' })
+  .optional();
+
+// Check the host layer before a request can overlay it. Do not parse or
+// change unrelated host settings at startup.
+export function snapshotServerConfig(config: ValidatorConfig): ValidatorConfig {
+  // A marker may be inherited or non-enumerable on a programmatic host.
+  const { policyVersion, ...settings } = config;
+  if (!policyVersionSchema.safeParse(policyVersion).success) {
+    throw new Error('Invalid server configuration: expected policyVersion 1');
+  }
+  return policyVersion === undefined
+    ? settings
+    : { ...settings, policyVersion };
+}
+
 const userConfigSchema = z.strictObject({
+  policyVersion: policyVersionSchema,
   rules: nullableSection(rulesSchema),
   output: nullableSection(outputSchema),
   specVersion: z.enum(MCP_SPEC_VERSIONS).optional(),
@@ -153,6 +171,7 @@ const requestConfigSchema = userConfigSchema.omit({ llm: true });
  * ValidatorConfig, every section may be partial.
  */
 export interface ConfigOverrides {
+  policyVersion?: ValidatorConfig['policyVersion'];
   rules?: RuleConfig;
   output?: Partial<OutputConfig>;
   specVersion?: MCPSpecVersion;
@@ -290,6 +309,8 @@ export async function resolveConfig(
       overrides.discoverySpecVersion ?? config.discoverySpecVersion,
     profile: overrides.profile ?? config.profile,
   };
+  const version = overrides.policyVersion ?? config.policyVersion;
+  if (version !== undefined) resolved.policyVersion = version;
   if (overrides.llm || config.llm) {
     const changed =
       overrides.llm?.provider &&
@@ -347,6 +368,10 @@ export function mergeConfig(
     discoverySpecVersion: userConfig.discoverySpecVersion,
     profile: userConfig.profile ?? defaultConfig.profile,
   };
+
+  if (userConfig.policyVersion !== undefined) {
+    mergedConfig.policyVersion = userConfig.policyVersion;
+  }
 
   // Only include LLM config if user provides it; fill omitted fields
   // (provider, model, timeout) with defaults.

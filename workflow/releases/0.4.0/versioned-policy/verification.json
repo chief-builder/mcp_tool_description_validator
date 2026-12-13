@@ -1,0 +1,26 @@
+{
+  "kind": "review",
+  "author": "Codex implementation session",
+  "verifier": "Independent read-only agent /root/policy_verifier",
+  "revision": "c63007e3a6eac505588f716d68dd299c62db8e43",
+  "approval": "Owner approved the Phase 2 implementation plan at f06fddb on December 12, 2026, covering POLICY-06 through POLICY-08 including startup and request guards. Merge, publication, locks and exceptions are separate decisions.",
+  "protocol": false,
+  "security": true,
+  "concept": true,
+  "method": "The verifier reviewed the diff from 272eb67, challenged the initial 7a4cc9d build with JavaScript host objects and in-process HTTP requests, then inspected the correction and tested the built c63007e candidate. Ordinary, inherited and non-enumerable markers were checked. All 24 HTTP probes passed including redaction and recovery. Full suite and live checks below are author runs.",
+  "findings": [
+    {
+      "finding": "The first startup snapshot dropped inherited and non-enumerable policyVersion 2 before validating it.",
+      "answer": "Reproduced with a failing regression. Extract the original marker explicitly, validate it and preserve valid markers in the snapshot. The independent verifier confirmed both corrections.",
+      "status": "resolved"
+    }
+  ],
+  "verdict": "pass",
+  "residualRisk": "Version 1 selects a grammar only. Older readers reject it. Restore equivalent legacy inputs before downgrading. Comparisons sample four catalogs and normalize timing and config paths. The startup copy is shallow. No policy lock or exception semantics are implied.",
+  "nextAction": "Inspect hosted checks for the evidence commit and request owner review before merge.",
+  "offline": "Node 24.15.0 on macOS. Clean archive of c63007e, offline npm ci and npm run check with two workers passed 1114 tests at default timeouts. An earlier shell exit-code capture failed, so checks were repeated. Workflow checks passed. The Git-dependent link check was rerun in the checkout after the archive lacked Git metadata. npm run assess passed, including 1824 API cases. All 16 paired scenarios matched 272eb67 across library, HTTP and CLI. Local packed consumer comparison passed for empty summaries, versioned CLI, library, HTTP and TypeScript literal checks.",
+  "localLive": "Passed: 20 modern and six legacy checks over synthetic HTTP and stdio peers. A separate loopback counter saw zero requests for version 2 under either MCP target and one for version 1 under the modern target. Two initial positive probes lacked required cache metadata. The fixture was corrected to include ttlMs, cacheScope and resultType and rerun.",
+  "externalLive": "Skipped. No external model, MCP server or protocol change required.",
+  "mutations": "All 20 isolated mutations detected with clean restoration. policyString caught string acceptance, policyBase caught bypassed host validation, policyRequest caught coerced request versions and policyLLM caught remote model settings. The 16 prior controls passed again.",
+  "cleanup": "Bounded sequential checks with CLI child timeouts. Local listener closed, mutation copy and installed consumer removed. Reviewer reported no remaining workers. No deliberate load."
+}
