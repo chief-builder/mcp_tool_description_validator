@@ -98,3 +98,22 @@ flowchart TD
     G -->|No| H["Apply existing precedence"]
     H --> I["Use the selected MCP revision and profile"]
 ```
+
+## Locked policy and exceptions (proposed)
+
+[Phase 3 design](../../workflow/tasks/policy-controls/README.md) · Pending owner approval. Ordinary configuration cannot activate a lock.
+
+```mermaid
+flowchart TD
+    A{"Operator selected a lock?"} -->|No| B["Existing validator behavior"]
+    A -->|Yes| C{"Valid protected policy and compatible overrides?"}
+    C -->|No| D["Reject before evaluation"]
+    C -->|Yes| E["Evaluate locked settings"]
+    E --> F["Preserve findings, score and specification status"]
+    F --> G{"For each error, eligible local finding with exact active match?"}
+    G -->|Yes| H["Record applied exception"]
+    G -->|No| I["Count blocking error"]
+    H --> J["Allow only if zero blocking errors"]
+    I --> J
+    F -->|No errors| J
+```
