@@ -1,30 +1,35 @@
 {
   "kind": "review",
   "author": "Codex implementation session",
-  "verifier": "Independent read-only agent /root/pilot_review",
-  "revision": "0a7d702f70cec2568cf700170abdb92eb64a6ed3",
+  "verifier": "Independent read-only agent /root/hard_review",
+  "revision": "5f287cc158a67689c693fc0bcbd8873865f06e88",
   "approval": "Owner requested Phase 1 and the three-rule proof. No enforcement changes, merge or publication authorized by this record.",
   "protocol": false,
   "security": false,
   "concept": true,
-  "offline": "Author, Linux Node 24.24.0. Clean npm ci, npm run verify:workflow, npm run check with VITEST_MAX_WORKERS=2 and default timeouts (1098 passed), 112 public API pilot cases, 52 pinned schema comparisons with zero mismatches, contract suite including all 57 existing pairs and historical acceptance checks, and review-gate rejection controls passed. The 57 pairs are an existing sample, not 57 reviewed records.",
+  "offline": "Author, Linux Node 24.24.0. Clean npm ci, npm run verify:workflow, npm run check with VITEST_MAX_WORKERS=2 and default timeouts (1098 passed), npm run assess including 160 public API pilot cases and 22 expected rejections, 52 pinned schema comparisons with zero mismatches, contract suite including all 57 existing pairs and historical acceptance checks, and review-gate rejection controls passed. The 57 pairs are an existing sample, not 57 reviewed records.",
   "localLive": "Skipped for the pilot because discovery and protocol handling are unchanged.",
   "externalLive": "Skipped because the pilot uses synthetic inputs and pinned schemas without contacting live MCP peers.",
-  "mutations": "Skipped because this patch changes no validator logic or security guards.",
+  "mutations": "No security guard changed. In a disposable copy, replacing the built destructive hint message with the name warning failed LLM-011 warning identity. Changing BP-005 severity failed Record metadata BP-005. Renaming its file to .old failed Unexpected record filename. Clean controls passed before and after restoration.",
   "cleanup": "Bounded local runs, no deliberate load. Test processes exited and the verifier used foreground commands.",
-  "residualRisk": "The checks compare sample inputs and one metadata row per pilot rule. Human review is still needed for prose and mixed-authority findings. Ambiguous wording can suppress LLM-011. Hosted CI remains unverified.",
-  "nextAction": "Use the pilot findings to plan the remaining 54 records. Keep enforcement proposals separate.",
+  "residualRisk": "Exact warning text and canonical Markdown format are dependencies. Three pilot records only. Semantic review of claims remains necessary. Hosted CI has not run for this branch head.",
+  "nextAction": "Extend the pilot in reviewed batches with explicit per-finding coverage. Keep runtime enforcement changes separate.",
   "verdict": "pass",
-  "method": "Compared the nine-file diff from efbb9a5 with TR-01 and the TR-02 pilot. Matched the 57 public default IDs to inventory, evidence matrix and pair declarations. Independently reproduced 112 checks and 52 pinned schema comparisons. Added 32 temporary public API probes including nested fields, non-string values, negation, hint and name interactions. Agent review only.",
+  "method": "Reviewed efbb9a5 through 5f287cc with emphasis on both TR-02 findings. Confirmed CI contract wiring, reproduced all 160 API checks and 22 negative controls. Eight additional in-memory controls challenged headings, stale severity, duplicate rows, missing proof and warning identities. Reversed warning order passed. Previous pilot review preserved in cf22af4.",
   "findings": [
     {
-      "finding": "Both LLM-011 paths share an authority, severity and field. Counts alone cannot distinguish two copies of one message from two distinct findings.",
-      "answer": "The verifier confirmed distinct messages, elevation and suppression for both. The current pilot records both paths in prose. Add a path discriminator before expanding automated per-finding coverage.",
-      "status": "accepted-risk"
+      "finding": "Two copies of one warning previously satisfied a count of two.",
+      "answer": "Require separate name and hint keys and compare sorted exact messages. Exercise each combination, overrides and disabling. Reversed order passes. Duplicate messages fail.",
+      "status": "resolved"
     },
     {
-      "finding": "Metadata presence does not detect duplicate rows, stale files or missing prose.",
-      "answer": "Scope stays at three pilot records. Require negative controls for duplicate, missing and stale records and substantive prose review before declaring full TR-02 coverage.",
+      "finding": "The pilot previously allowed extra records and duplicate or stale rows.",
+      "answer": "Compare the inventory against the default registry, check the exact pilot file set, ordered rows, headings, sections, revision labels and evidence link. Exercise corruptions in memory.",
+      "status": "resolved"
+    },
+    {
+      "finding": "Message wording and record format may change. Structural checks cannot judge prose accuracy.",
+      "answer": "Review wording changes against the implementation and inspect citations manually. Keep the remaining 54 IDs outside the reviewed set until records and controls are added.",
       "status": "accepted-risk"
     }
   ]
