@@ -1,36 +1,41 @@
 {
   "kind": "review",
   "author": "Codex implementation session",
-  "verifier": "Independent read-only agent /root/hard_review",
-  "revision": "5f287cc158a67689c693fc0bcbd8873865f06e88",
-  "approval": "Owner requested Phase 1 and the three-rule proof. No enforcement changes, merge or publication authorized by this record.",
+  "verifier": "Independent read-only agents /root/schema_review, /root/names_review, /root/advice_review and /root/matrix_review",
+  "revision": "973b26e307d57ffb9f868b6125b131191239b2e0",
+  "approval": "Owner requested Phase 1, hardening and the remaining 54 records. No enforcement, public contract, merge or release approval is inferred.",
   "protocol": false,
   "security": false,
   "concept": true,
-  "offline": "Author, Linux Node 24.24.0. Clean npm ci, npm run verify:workflow, npm run check with VITEST_MAX_WORKERS=2 and default timeouts (1098 passed), npm run assess including 160 public API pilot cases and 22 expected rejections, 52 pinned schema comparisons with zero mismatches, contract suite including all 57 existing pairs and historical acceptance checks, and review-gate rejection controls passed. The 57 pairs are an existing sample, not 57 reviewed records.",
-  "localLive": "Skipped for the pilot because discovery and protocol handling are unchanged.",
-  "externalLive": "Skipped because the pilot uses synthetic inputs and pinned schemas without contacting live MCP peers.",
-  "mutations": "No security guard changed. In a disposable copy, replacing the built destructive hint message with the name warning failed LLM-011 warning identity. Changing BP-005 severity failed Record metadata BP-005. Renaming its file to .old failed Unexpected record filename. Clean controls passed before and after restoration.",
-  "cleanup": "Bounded local runs, no deliberate load. Test processes exited and the verifier used foreground commands.",
-  "residualRisk": "Exact warning text and canonical Markdown format are dependencies. Three pilot records only. Semantic review of claims remains necessary. Hosted CI has not run for this branch head.",
-  "nextAction": "Extend the pilot in reviewed batches with explicit per-finding coverage. Keep runtime enforcement changes separate.",
-  "verdict": "pass",
-  "method": "Reviewed efbb9a5 through 5f287cc with emphasis on both TR-02 findings. Confirmed CI contract wiring, reproduced all 160 API checks and 22 negative controls. Eight additional in-memory controls challenged headings, stale severity, duplicate rows, missing proof and warning identities. Reversed warning order passed. Previous pilot review preserved in cf22af4.",
+  "offline": "Linux Node 24.24.0. Clean npm ci at the start of Phase 1 with dependencies unchanged. npm run verify:workflow, npm run check (two Vitest workers, default timeouts, 1098 tests), npm run assess (1824 record calls, 77 negative controls, 102 same-field substitutions, 57 historical pairs and acceptance checks), 52 pinned schema comparisons and review rejection controls passed. Before and after fixture extraction the historical pair output had SHA-256 a4c02029992dd3036f83bdfccdaf2693d54cd0398c378dc5fc1af5f82568a1fd.",
+  "localLive": "Skipped specific discovery rehearsal because no accepted protocol, transport or runtime changes were introduced.",
+  "externalLive": "Skipped because this task checks static records and built library output using synthetic tools. No external MCP service or paid model needed.",
+  "mutations": "All 16 pre-existing mutation controls detected at a205ef7. Targets unchanged in the correction. Includes cycle, deadline, source, noModel, cliKey, cliURL, libraryKey, libraryURL, depth, count, http-bytes-8388609, stdio-bytes-8388609, http-tools-10001, file warning and HTTP disabled verdicts and duplicate names via repeated object. No security guard changed.",
+  "cleanup": "Foreground commands with bounded test runs. The temporary mutation copy was removed after execution. No artificial load, remaining test workers or changes to runtime sources.",
+  "residualRisk": "This suite samples current behavior across all 57 IDs. It is not exhaustive or an independent standards oracle. Some messages are matched by text. Human review remains necessary for semantic accuracy. Hosted checks are unverified.",
+  "nextAction": "Review the branch and hosted checks before merge. Keep separate decisions on behavior calibration and policy enforcement.",
   "findings": [
     {
-      "finding": "Two copies of one warning previously satisfied a count of two.",
-      "answer": "Require separate name and hint keys and compare sorted exact messages. Exercise each combination, overrides and disabling. Reversed order passes. Duplicate messages fail.",
+      "finding": "BP-009 partial output descriptions also satisfied the none message fragment.",
+      "answer": "Reproduced the false pass, then required full messages for both findings and 102 cross-substitutions across judgments sharing a field. Kept validators and issue formats unchanged.",
       "status": "resolved"
     },
     {
-      "finding": "The pilot previously allowed extra records and duplicate or stale rows.",
-      "answer": "Compare the inventory against the default registry, check the exact pilot file set, ordered rows, headings, sections, revision labels and evidence link. Exercise corruptions in memory.",
+      "finding": "NAM-006 casing ties depend on key order. SEC-005 flags security due to its uri substring.",
+      "answer": "Reproduced both against the built validator. Recorded both in the affected rule files. Changes to calibration require a separate decision.",
+      "status": "accepted-risk"
+    },
+    {
+      "finding": "The BP-010 scheme finding is locally classified, and SCH-010 metadata checks do not prove live client rejection.",
+      "answer": "Clarified consumer obligations and Streamable HTTP scope. No live behavior claimed.",
       "status": "resolved"
     },
     {
-      "finding": "Message wording and record format may change. Structural checks cannot judge prose accuracy.",
-      "answer": "Review wording changes against the implementation and inspect citations manually. Keep the remaining 54 IDs outside the reviewed set until records and controls are added.",
+      "finding": "Heuristics can miss negated verbs and incorrect numeric limits. NAM-007 source commentary and runtime severity differ. SCH-009 flags literal references more broadly than the prohibition on automatic network fetching.",
+      "answer": "Preserved these limitations in the records. No changes to behavior or enforcement were made.",
       "status": "accepted-risk"
     }
-  ]
+  ],
+  "verdict": "pass",
+  "method": "Compared efbb9a5 to the committed candidate. At a205ef7 schema_review covered SCH and BP-009/010 with 32 extra probes, names_review covered NAM and SEC with eight, and advice_review covered the remaining BP and LLM records with 68. matrix_review challenged the complete matrix and required the BP-009 correction. At 973b26e matrix_review repeated the suite, swapped BP-009 fixtures both ways, verified both failures, ran six extra naming and URI checks and checked the revised scope notes against pinned MCP sources. Agent review only."
 }
