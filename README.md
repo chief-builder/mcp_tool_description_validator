@@ -159,7 +159,8 @@ mcp-validate serve --port 8080
 | `[file]` | Tool definition file (JSON or YAML): single tool, array, `{ tools: [...] }`, or manifest |
 | `-s, --server <url>` | Validate a live MCP server (HTTP URL or stdio command; quoted args supported) |
 | `-f, --format <format>` | Output format: `human` (default), `json`, `sarif` |
-| `-c, --config <path>` | Explicit config file path (otherwise auto-discovered) |
+| `-c, --config <path>` | Explicit ordinary configuration. Discovery is skipped when locked. |
+| `--policy <path>` | Load the trusted operator JSON and lock validation settings |
 | `-r, --rule <RULE-ID=setting>` | Override a rule: `on`, `off`, `error`, `warning`, `suggestion` (repeatable; unknown IDs are rejected) |
 | `--spec-version <version>` | MCP revision to validate against: `2026-07-28` (default) or `2025-11-25` |
 | `--discovery-spec-version <version>` | MCP revision used for live discovery; defaults to `--spec-version` |
@@ -169,11 +170,11 @@ mcp-validate serve --port 8080
 | `--llm-provider <provider>` | `anthropic` (default), `openai`, or `ollama` |
 | `-v, --verbose` | Show suggestions and LLM detail |
 | `-q, --quiet` | Only show errors and the pass/fail status |
-| `--ci` | Exit 1 when any error-severity issue is found |
+| `--ci` | Exit 1 for blocking errors. Locked runs use `policyDecision.allowed` |
 | `--no-color` | Disable colored output |
-| `serve [-p port] [-h host] [-c config]` | Start the HTTP validation service |
+| `serve [-p port] [-h host] [-c config] [--policy path]` | Start the HTTP validation service |
 
-Exit codes: `0` success, `1` errors found with `--ci` (or invalid arguments),
+Exit codes: `0` success, `1` blocking errors with `--ci` (or invalid arguments),
 `2` runtime error (unreadable file, invalid config, discovery failure).
 
 ### Library
@@ -304,9 +305,9 @@ rules:
 
 The format version grants no extra permissions. Pin the package for a specific rule set and select the MCP target separately. A file, inline override or HTTP request may omit the marker independently. Each layer must be valid before merging. Existing precedence still applies, including explicit CLI flags over files in unlocked runs.
 
-A quoted `"1"`, null or an unsupported version fails before evaluation. The CLI exits with code 2, the library throws or rejects, and an invalid HTTP request configuration returns 400. A bad host marker stops startup. Requests cannot set `llm`. Older validators reject the new field. For rollback restore the equivalent unversioned inputs before downgrading. Never remove an unknown version to bypass validation.
+A quoted `"1"`, null or an unsupported version fails before evaluation. The CLI exits with code 2, the library throws or rejects, and an invalid HTTP request configuration returns 400. A bad host marker stops startup. Requests cannot set `llm`. Version 0.3.0 rejects the new field. For rollback restore the equivalent unversioned inputs before downgrading. Never remove an unknown version to bypass validation.
 
-Configuration is discovered from the working directory, in order:
+Unlocked runs discover configuration from the working directory in this order:
 `mcp-validate.config.yaml`, `mcp-validate.config.yml`,
 `mcp-validate.config.json`, `.mcp-validaterc` (plus `.yaml`/`.yml`/`.json`
 variants), or an `"mcp-validate"` key in `package.json`. Pass `--config <path>`
@@ -448,7 +449,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and
 
 ## Project status and limitations
 
-Version 0.3.0 is pre-1.0. See the [migration guide](docs/RELEASE-0.3.0.md) and
+Version 0.4.0 is pre-1.0. See the [migration guide](docs/RELEASE-0.4.0.md) and
 [change history](CHANGELOG.md).
 
 - Not published to npm; install from source.

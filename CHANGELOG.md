@@ -7,6 +7,12 @@ contain breaking changes).
 
 ## Unreleased
 
+## 0.4.0
+
+See the [migration and rollback guide](docs/RELEASE-0.4.0.md). This release targets the same two MCP revisions as 0.3.0.
+
+- Document all 57 rules and exercise 108 distinct finding keys across 1,824 API checks. These examples cover selected behavior and cannot certify full specification compliance.
+
 - Add opt-in [operator locks](README.md#operator-policy) and expiring [exceptions](README.md#temporary-exceptions). Locked CI uses a separate decision while preserving all measured findings. HTTP rejects operator settings supplied at the request root. Unknown rule keys including `__proto__` are rejected.
 
 - Accept optional numeric `policyVersion: 1` on files, library settings and HTTP configuration. Existing unversioned inputs retain their behavior. Unsupported markers fail before evaluation, including at server startup for host settings. See the [migration and rollback instructions](README.md#configuration).

@@ -170,7 +170,7 @@
 
   <!-- 1. Title -->
   <section class="slide active">
-    <div class="eyebrow">mcp-tool-description-validator · v0.3.0</div>
+    <div class="eyebrow">mcp-tool-description-validator · v0.4.0</div>
     <h1>MCP Tool Description Validator</h1>
     <p class="lead">A governance validator for Model Context Protocol tool definitions — catching the schema violations, security gaps, and ambiguous descriptions that make LLM agents misuse tools.</p>
     <p class="lead" style="font-size:1rem; margin-top:2rem;">57 rules · 5 categories · CLI + HTTP API + library · live-server validation · optional LLM-assisted analysis</p>
@@ -326,13 +326,13 @@ mcp-validate -s <span class="g">"npx -y @modelcontextprotocol/server-memory"</sp
 mcp-validate -s <span class="g">"http://localhost:3000/mcp"</span></pre>
       </div>
     </div>
-    <p class="muted" style="margin-top:1.2rem; font-size:.9rem;">Exit codes: <code class="inline">0</code> success · <code class="inline">1</code> errors found with <code class="inline">--ci</code> · <code class="inline">2</code> runtime failure (bad file, config, or discovery). SARIF 2.1.0 is the format GitHub code scanning accepts for uploads.</p>
+    <p class="muted" style="margin-top:1.2rem; font-size:.9rem;">Exit codes: <code class="inline">0</code> success · <code class="inline">1</code> blocking errors with <code class="inline">--ci</code> · <code class="inline">2</code> runtime failure (bad file, config, or discovery). SARIF 2.1.0 is the format GitHub code scanning accepts for uploads.</p>
   </section>
 
   <!-- 7. Sample output -->
   <section class="slide">
     <h2>What a run looks like</h2>
-<pre style="font-size:.9rem;">MCP Tool Validator v0.3.0
+<pre style="font-size:.9rem;">MCP Tool Validator v0.4.0
 ──────────────────────────────────────────────────
 Validating: 1 tool(s)
 Profile: governance
