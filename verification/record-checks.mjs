@@ -1,3 +1,4 @@
+import { contracts } from './finding-contracts.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -97,7 +98,7 @@ function checkRecords(files, expected) {
       assert.ok(text.includes(revision), 'Missing revision ' + id);
     assert.ok(
       text.includes('](../../verification/traceable-rules.mjs)'),
-      'Missing pilot link ' + id
+      'Missing suite link ' + id
     );
   }
 }
@@ -152,6 +153,20 @@ export function verifyRecords(pilot, registry) {
     ['BP-005', 'LLM-011', 'SCH-002'],
     'Pilot scope'
   );
+  for (const [id, rows] of Object.entries(contracts)) {
+    assert.ok(
+      !Object.hasOwn(expected, id) && rows.length,
+      'Invalid contract ' + id
+    );
+    const keys = rows.map((r) => r[3]);
+    assert.equal(new Set(keys).size, keys.length, 'Duplicate finding ' + id);
+    expected[id] = rows.map((row) => row.slice(0, 4));
+  }
+  assert.deepEqual(
+    Object.keys(expected).sort(),
+    Object.keys(registry).sort(),
+    'Record coverage'
+  );
   checkInventory(inventory, registry);
   checkRecords(files, expected);
 
@@ -171,6 +186,21 @@ export function verifyRecords(pilot, registry) {
       reason
     );
   };
+  // Remove each file independently, even when several rules share metadata.
+  for (const id of Object.keys(contracts)) {
+    const partial = new Map(files);
+    partial.delete(id + '.md');
+    reject(() => checkRecords(partial, expected), /Record filenames/);
+  }
+  const mixed = 'BP-010.md';
+  const renamed = files
+    .get(mixed)
+    .replace('| governance | error |', '| specification | error |');
+  assert.notEqual(renamed, files.get(mixed));
+  reject(
+    () => checkRecords(new Map(files).set(mixed, renamed), expected),
+    /Record metadata BP-010/
+  );
   const missing = new Map(files);
   missing.delete(filename);
   reject(() => checkRecords(missing, expected), /Record filenames/);
@@ -186,7 +216,7 @@ export function verifyRecords(pilot, registry) {
   change(/^[|] heuristic .*hint [|]\n/m, '', /Record metadata/);
   change('heuristic', 'governance', /Record metadata/);
   change(' | description |', ' | annotations |', /Record metadata/);
-  change('traceable-rules.mjs', 'other.mjs', /Missing pilot link/);
+  change('traceable-rules.mjs', 'other.mjs', /Missing suite link/);
   change('suggestion', 'warning', /Record metadata/);
   change('**Policy.**', '', /Record section/);
   change(/^\*\*Policy\.\*\*.*$/m, '**Policy.**', /Record section/);

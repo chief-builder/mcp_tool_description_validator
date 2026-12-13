@@ -1,3 +1,4 @@
+import { verifyMatrix } from './record-matrix.mjs';
 import assert from 'node:assert/strict';
 import { checkWarnings, verifyRecords } from './record-checks.mjs';
 import { getDefaultConfig, validate } from '../dist/index.js';
@@ -168,3 +169,5 @@ for (const [id, authority, severity, path, cases] of pilot) {
 }
 assert.equal(runs, 160, 'Unexpected pilot coverage');
 console.log(runs, 'built API checks passed');
+
+await verifyMatrix();

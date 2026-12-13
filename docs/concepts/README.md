@@ -66,13 +66,15 @@ A [rule record](../../workflow/rules/TEMPLATE.md) connects the reported field to
 
 ```mermaid
 flowchart TD
-    A["Rule ID, field and finding key"] --> B{"Source of expectation"}
+    A["Rule ID, field and finding key"] --> R{"Applies to revision?"}
+    R -->|No| N["Expect no finding for this key"]
+    R -->|Yes| B{"Source of expectation"}
     B -->|Specification| C["Check revision and clause"]
     B -->|Governance| D["Check team threshold"]
     B -->|Heuristic| E["Challenge the wording"]
     C --> F["Compare trigger and control"]
     D --> F
-    E --> W["Distinguish name and hint warnings for LLM-011"]
+    E --> W["Check for distinct warnings such as name and hint"]
     W --> F
     F --> G["Inspect specification status"]
     F --> H["Inspect effective severity and policy verdict"]

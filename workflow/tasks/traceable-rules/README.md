@@ -1,6 +1,6 @@
 # 0.4.0 · Traceable rules
 
-December 12, 2026 · SPEC and POLICY · proposed branch `traceable-rules` · base efbb9a5339733aeb6e62d8bfa88095b7510725c9
+December 12, 2026 · SPEC and POLICY · branch `traceable-rules` · base efbb9a5339733aeb6e62d8bfa88095b7510725c9
 
 A tool author needs to distinguish a protocol obligation from a team preference before deciding whether to change a definition. Begin with the existing findings. Preserve profiles, IDs, verdicts and scores. Exclude new rules, replay, model calls and integrations.
 
@@ -42,14 +42,33 @@ The missing SCH-002 record failed the first inventory check. The first unbounded
 
 The [offline reference comparison](../../../verification/reference.mjs) checked 26 sampled shapes per pinned revision with zero mismatches. Reproduce with [these inputs](../../VERIFICATION.md). This does not establish full protocol coverage or the usefulness of a heuristic.
 
-## TR-02 · Verification after pilot review
+## TR-02 · Historical verification after pilot review
 
 The original 112 cases remain the baseline. The follow-up exercises escalation or downgrade and disabling on every positive example, including both LLM-011 warnings together and each in isolation. The [public API check](../../../verification/traceable-rules.mjs) compares exact messages without relying on output order. A wording change needs review because the API has no separate finding codes. The identifiers in the records are local to verification.
 
-Author check on Node 24.24.0 against the unchanged runtime from cf22af4 passed 160 cases (36 SCH-002, 20 BP-005 and 104 LLM-011). Reproduce with `npm run assess` after `npm ci`. The existing contract job runs this check. The [record checks](../../../verification/record-checks.mjs) compare the full inventory with the built default registry, then require exactly the three pilot records. Adding another record requires an intentional pilot update.
+Author check on Node 24.24.0 against the unchanged runtime from cf22af4 passed 160 cases (36 SCH-002, 20 BP-005 and 104 LLM-011). Reproduce with `npm run assess` after `npm ci`. The existing contract job runs this check. At this stage the [record checks](../../../verification/record-checks.mjs) required exactly three pilot records.
 
 The old shared row failed the new metadata check before migration. All 22 in-memory counterexamples were rejected for the expected reason. They cover missing and additional records, mismatched headings, duplicate and stale metadata, missing sections or revision labels, stale inventory IDs and substituted or repeated warnings. Reversed warning order passes. The clean records are rechecked after the controls. Structural checks cannot establish the accuracy of prose or cited clauses. Review those separately.
 
+## TR-02 · Full registry on the development branch
+
+The author used the unchanged validator at 19954a5 on Node 24.24.0, Linux. The original three records retain their specialized checks. The [additional matrix](../../../verification/record-matrix.mjs) covers the other 54. Before adding their files the expanded file check failed with Record filenames. The checks now require exact agreement among the built registry, inventory and record set.
+
+| Family | Additional IDs | Additional finding keys | Additional calls |
+|---|---:|---:|---:|
+| Schema | 10 | 38 | 608 |
+| Naming | 7 | 11 | 176 |
+| Security | 11 | 12 | 192 |
+| Language | 12 | 15 | 240 |
+| Best practice | 14 | 28 | 448 |
+| Total | 54 | 104 | 1,664 |
+
+Each added key runs a trigger, matched control, severity override and disable case on both revisions under governance and compliance. Together with the original 160 calls this gives 1,824 API cases. Inactive revision cases require zero findings for that ID. SCH-009, SCH-010 and SEC-011 apply only in 2026-07-28. Five SCH-011 paths are legacy-only. BP-010 has both structural and local findings. Multiple findings may arise from a single example.
+
+To reproduce from the repository root, run `npm ci`, `npm run verify:workflow`, `npm run check` and `npm run assess` sequentially. The final command builds the library and runs the historical pairs, acceptance checks and record suite. Run the [reference comparison](../../VERIFICATION.md) separately against its pinned schemas. The 77 rejection controls include one missing-file case per added rule and a changed BP-010 authority.
+
+The [fixed expectations](../../../verification/finding-contracts.mjs) were based on source review and sampled observations. They document current behavior. They are not an independent standards oracle. The first row of each additional rule uses the original pair. Additional rows have keyed [sibling inputs](../../../verification/rule-inputs.mjs). Paths are fixture-specific. Each target checks the original and effective severities, authority, field, multiplicity and completeness. The suite also checks skipped IDs and aggregate verdict consistency. Other IDs can report on the same tool. An inactive or disabled rule does not imply an overall pass.
+
 ## Handoff
 
-Review the pilot before expanding to the remaining 54 records. The pilot checks three records only. No guard, protocol behavior, runtime scoring or enforcement changed. Live and guard mutation checks are outside this documentation and offline verification change. POL labels above are provisional. Resolve catalog identity, exception scoring and trusted configuration sources before approval.
+Review the committed records and retain findings in the release verification record. Source comments and runtime results disagree on NAM-007. SCH-009 is stricter than the automatic fetching prohibition. LLM-011 has the documented wording limitations. No behavior, transport, security guard or policy enforcement changed. Resolve catalog identity, exception scoring and trusted configuration sources before implementing policy proposals.
