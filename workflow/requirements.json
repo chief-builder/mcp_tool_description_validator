@@ -103,5 +103,33 @@
     "reference": "workflow/tasks/versioned-policy/README.md",
     "method": "Run the POLICY-08 rejection, side-effect and guard sensitivity controls.",
     "status": "candidate"
+  },
+  {
+    "id": "POLICY-09",
+    "expected": "Only an explicitly trusted operator can activate a version 1 lock. Invalid required policy stops evaluation.",
+    "reference": "workflow/tasks/policy-controls/README.md",
+    "method": "Compare valid startup, missing documents, forged settings and post-startup mutation under POLICY-09.",
+    "status": "candidate"
+  },
+  {
+    "id": "POLICY-10",
+    "expected": "Reject each conflicting layer before discovery or evaluation. Preserve unlocked behavior and compatible overrides.",
+    "reference": "workflow/tasks/policy-controls/README.md",
+    "method": "Replay paired override cases and side-effect counters under POLICY-10.",
+    "status": "candidate"
+  },
+  {
+    "id": "POLICY-11",
+    "expected": "Apply temporary exceptions only to eligible local errors matching the reviewed catalog, unique tool and rule before UTC expiry.",
+    "reference": "workflow/tasks/policy-controls/README.md",
+    "method": "Use fixed identity vectors, provenance controls and a controlled clock under POLICY-11.",
+    "status": "candidate"
+  },
+  {
+    "id": "POLICY-12",
+    "expected": "Keep observed quality and compliance unchanged and expose a separate locked decision for CI.",
+    "reference": "workflow/tasks/policy-controls/README.md",
+    "method": "Compare locked reports, severity, scores, redaction and exit codes under POLICY-12.",
+    "status": "candidate"
   }
 ]

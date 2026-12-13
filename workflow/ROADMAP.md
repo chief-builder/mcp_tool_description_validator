@@ -20,8 +20,8 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 ## 0.4.0 · Traceable rules, versioned policy and exceptions
 
 - Phase 1 · [Rule traceability](tasks/traceable-rules/README.md) merged in [#28](https://github.com/chief-builder/mcp_tool_description_validator/pull/28) at 272eb67. Post-merge checks passed for all 57 records, 108 finding keys and 1,824 API cases.
-- Phase 2 · [Versioned policy configuration](tasks/versioned-policy/README.md) approved for implementation. This change covers POLICY-06 through POLICY-08. Track landing separately from release.
-- Phase 3 · Locks and exceptions remain separate proposals. Resolve trusted sources, catalog identity and scoring before implementation.
+- Phase 2 · [Versioned policy configuration](tasks/versioned-policy/README.md) merged in [#29](https://github.com/chief-builder/mcp_tool_description_validator/pull/29) at c36601c. Post-merge checks passed for POLICY-06 through POLICY-08.
+- Phase 3 · [Policy locks and temporary exceptions](tasks/policy-controls/README.md) approved in two increments. Review lock enforcement before exception handling. Track merge and release separately.
 
 ## Later milestones
 

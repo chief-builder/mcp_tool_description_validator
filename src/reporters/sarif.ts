@@ -92,6 +92,9 @@ export function formatSarifOutput(result: ValidationResult): string {
   }));
 
   const results: SarifResult[] = [];
+  const applied = new Map(
+    result.policyDecision?.applied.map((item) => [item.issueIndex, item])
+  );
   for (const toolResult of result.tools) {
     const source = toolResult.tool.source;
     const path = source?.type === 'file' ? source.location : undefined;
@@ -111,6 +114,9 @@ export function formatSarifOutput(result: ValidationResult): string {
         message: { text: issue.message },
         properties: {
           provenance: issue.provenance ?? 'governance',
+          ...(applied.has(results.length)
+            ? { exception: applied.get(results.length) }
+            : {}),
           originalSeverity: issue.originalSeverity,
           suggestion: issue.suggestion,
           documentation: issue.documentation,
@@ -143,6 +149,9 @@ export function formatSarifOutput(result: ValidationResult): string {
         properties: {
           specificationStatus: result.specificationStatus,
           skippedSpecificationRules: result.skippedSpecificationRules,
+          ...(result.policyDecision
+            ? { policyDecision: result.policyDecision }
+            : {}),
           valid: result.valid,
         },
         tool: {

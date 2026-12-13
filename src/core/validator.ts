@@ -5,6 +5,7 @@
  * rule execution, and result aggregation.
  */
 
+import { catalogIdentity, decidePolicy } from './policy-decision.js';
 import { relative } from 'node:path';
 import type {
   ToolDefinition,
@@ -13,7 +14,12 @@ import type {
   ToolValidationResult,
   MCPSpecVersion,
 } from '../types/index.js';
-import { resolveConfig, type ConfigOverrides } from './config.js';
+import {
+  resolveConfig,
+  parseOperatorPolicy,
+  type OperatorPolicy,
+  type ConfigOverrides,
+} from './config.js';
 import { loadRules } from './rule-loader.js';
 import {
   executeRules,
@@ -32,6 +38,8 @@ import { DEFAULT_MCP_SPEC_VERSION } from './spec-versions.js';
  * Options for validation functions.
  */
 export interface ValidateOptions {
+  /** Trusted host input. Never forward request fields here. */
+  operatorPolicy?: OperatorPolicy;
   /** Inline config overrides (sections may be partial) */
   config?: ConfigOverrides;
   /** Load config from file path */
@@ -85,13 +93,17 @@ export async function validate(
   options: ValidateOptions = {}
 ): Promise<ValidationResult> {
   const startTime = Date.now();
+  const operatorPolicy =
+    options.operatorPolicy === undefined
+      ? undefined
+      : parseOperatorPolicy(options.operatorPolicy);
 
   // Load config (explicit path or cosmiconfig discovery) and overlay
   // inline overrides per-section so they don't clobber file settings.
   const { config, filepath } = await resolveConfig(
     options.configPath,
     options.config,
-    { discover: options.discoverConfig }
+    { discover: options.discoverConfig, operatorPolicy }
   );
 
   // Load enabled rules based on config and targeted spec version
@@ -102,6 +114,9 @@ export async function validate(
     .map((r) => r.id);
   const rules = applicable.filter((r) => config.rules[r.id] !== false);
 
+  const identity = operatorPolicy
+    ? catalogIdentity(tools, specVersion)
+    : undefined;
   // Execute rules against all tools
   const toolResults = executeRules(
     tools,
@@ -189,6 +204,9 @@ export async function validate(
   };
 
   return {
+    ...(operatorPolicy && identity
+      ? { policyDecision: decidePolicy(identity, operatorPolicy, allIssues) }
+      : {}),
     valid: summary.issuesBySeverity.error === 0,
     compliant,
     specificationStatus,
@@ -222,8 +240,12 @@ export async function validateFile(
   filePath: string,
   options: ValidateOptions = {}
 ): Promise<ValidationResult> {
+  const operatorPolicy =
+    options.operatorPolicy === undefined
+      ? undefined
+      : parseOperatorPolicy(options.operatorPolicy);
   const tools = await parseFile(filePath);
-  return validate(tools, options);
+  return validate(tools, { ...options, operatorPolicy });
 }
 
 /**
@@ -251,7 +273,12 @@ export async function validateServer(
   serverUrl: string,
   options: ValidateOptions = {}
 ): Promise<ValidationResult> {
+  const operatorPolicy =
+    options.operatorPolicy === undefined
+      ? undefined
+      : parseOperatorPolicy(options.operatorPolicy);
   const { config } = await resolveConfig(options.configPath, options.config, {
+    operatorPolicy,
     discover: options.discoverConfig,
   });
   const discoverySpecVersion =
@@ -265,6 +292,7 @@ export async function validateServer(
   });
   return validate(tools, {
     ...options,
+    operatorPolicy,
     config,
     runContext: {
       serverEndpoint: serverUrl,

@@ -112,7 +112,17 @@ export interface ToolAnnotations {
 /**
  * Complete validation result for a validation run.
  */
+export interface PolicyDecision {
+  catalogDigest: string;
+  allowed: boolean;
+  blockingErrors: number;
+  /** Each zero-based issueIndex refers to the top-level issues array. */
+  applied: Array<{ id: string; issueIndex: number; expiresAt: string }>;
+}
+
 export interface ValidationResult {
+  /** Present only for explicitly locked runs. */
+  policyDecision?: PolicyDecision;
   /** Whether all tools passed validation without errors */
   valid: boolean;
 
