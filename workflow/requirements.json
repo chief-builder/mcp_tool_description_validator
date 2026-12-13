@@ -88,20 +88,20 @@
     "expected": "Accept optional numeric policyVersion 1 while preserving strict unversioned configuration parsing.",
     "reference": "workflow/tasks/versioned-policy/README.md",
     "method": "Run the POLICY-06 format matrix and compile the typed consumer.",
-    "status": "planned"
+    "status": "candidate"
   },
   {
     "id": "POLICY-07",
     "expected": "Validate every configuration layer before merging and preserve legacy decisions under version 1.",
     "reference": "workflow/tasks/versioned-policy/README.md",
     "method": "Run the POLICY-07 paired baseline and mixed-layer comparisons across library, CLI and HTTP.",
-    "status": "planned"
+    "status": "candidate"
   },
   {
     "id": "POLICY-08",
     "expected": "Reject unsupported policy versions before evaluation or discovery and preserve the HTTP trust boundary.",
     "reference": "workflow/tasks/versioned-policy/README.md",
     "method": "Run the POLICY-08 rejection, side-effect and guard sensitivity controls.",
-    "status": "planned"
+    "status": "candidate"
   }
 ]

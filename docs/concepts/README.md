@@ -80,9 +80,9 @@ flowchart TD
     F --> H["Inspect effective severity and policy verdict"]
 ```
 
-## Policy format selection (proposed)
+## Policy format selection
 
-[Phase 2 design](../../workflow/tasks/versioned-policy/README.md) · Pending approval. Apply the check separately to each configuration source before combining settings.
+[Phase 2 design](../../workflow/tasks/versioned-policy/README.md) · Apply the check separately to each configuration source before combining settings.
 
 ```mermaid
 flowchart TD

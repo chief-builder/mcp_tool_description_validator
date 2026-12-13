@@ -1,9 +1,9 @@
 # Phase 2 · Versioned policy configuration
 
 v0.4.0 · POLICY · branch `versioned-policy` · base 272eb67990af70af779e1a897403376c62414e1b
-December 12, 2026 · Owner decision pending · Design only
+December 12, 2026 · Owner approved the Phase 2 implementation plan on December 12, 2026 · Candidate
 
-## Decision for the owner
+## Approved scope
 
 Let a team declare the configuration format it expects without requiring existing users to migrate. Accept the optional **numeric** field `policyVersion` with value `1` wherever validator configuration is accepted. Version 1 describes the existing configuration grammar. It does not freeze the rule catalog, defaults or scores across package releases. Pin the package and MCP revision separately for reproducible runs.
 
@@ -17,7 +17,7 @@ rules:
   BP-005: warning
 ```
 
-The [Phase 1 proposal](../traceable-rules/README.md) called this POL-04. Use POLICY-06 through POLICY-08 in the [register](../../requirements.json) to avoid colliding with existing POLICY-04. See the [proposed decision flow](../../../docs/concepts/README.md#policy-format-selection-proposed).
+The [Phase 1 proposal](../traceable-rules/README.md) called this POL-04. Use POLICY-06 through POLICY-08 in the [register](../../requirements.json) to avoid colliding with existing POLICY-04. See the [decision flow](../../../docs/concepts/README.md#policy-format-selection).
 
 ## Baseline witnessed on the merged build
 
@@ -32,7 +32,7 @@ Author checks on Node 24.15.0. Run `npm run build`. In a temporary directory wri
 
 Separately supply `{...getDefaultConfig(), policyVersion: 2}` as the JavaScript app base. Construction succeeded and the first empty-tools POST without overrides returned 500. This probes an invalid input outside the current typed contract. The proposed early error applies only to invalid version markers. The request probe used an in-process handler. No live transport, model or external server was exercised.
 
-## Proposed contract
+## Contract
 
 1. **POLICY-06 · Format.** A missing marker takes the existing path. Treat optional JavaScript undefined as omitted. Accept only the parsed number 1. Reject strings, booleans, null, fractions, arrays, objects and other numbers without coercion or fallback. Keep unknown keys, IDs, bad settings and unsupported MCP revisions invalid. Preserve aliases and nullable sections where already allowed. No generic version alias, new CLI switch, extra file, environment variable or dependency.
 2. **POLICY-07 · Composition.** Check each supplied layer before combining it. Defaults → explicit file or existing discovery → inline settings or explicit flags. For HTTP use startup base → permitted request overrides. A valid override cannot mask an unsupported base or vice versa. Allow legacy and v1 in either order. Preserve a supplied 1 in resolved configuration, omit the key when every layer omits it. Add optional literal 1 to public configuration and override types. Keep report shapes, findings, original and effective severity, completeness, verdicts, scores and exit semantics unchanged. The marker grants no authority.
@@ -46,7 +46,7 @@ Separately supply `{...getDefaultConfig(), policyVersion: 2}` as the JavaScript 
 | [CLI](../../../src/cli.ts) and [library](../../../src/core/validator.ts) | Preserve explicit flag precedence, repeated resolution and separate discovery revision. Check before live fetch. Keep existing local model settings unchanged. |
 | [Service](../../../src/service/server.ts) | Host owns startup settings. Validate the base marker before any request merge. A remote caller can select only the format of its own permitted overrides. Preserve the existing request allowlist plus the marker. |
 
-## Implementation and proof after approval
+## Implementation and proof
 
 Start with failing tests against the base and retain the baseline as a separate comparison. Use synthetic tools and inert model stubs. Derive the expected outcomes from the contract before reading candidate output.
 
@@ -63,4 +63,10 @@ Add focused unit tests and built-artifact checks under `npm run assess`. Update 
 
 A permissive parser could silently apply the wrong policy. Older validators reject the new field. Deploy readers first and keep unversioned files and request templates available. For rollback, stop emitting the marker, restore equivalent legacy inputs, verify the same decisions, then restore the previous package. Never strip an unknown version automatically.
 
-Locks, exceptions, catalog identity and exception scoring need a separate Phase 3 decision. No new rules, model integration or protocol changes. No runtime code changed here. The baseline probes ran sequentially with bounded CLI children and temporary files removed. Independent review, candidate tests, mutations and hosted checks remain pending. Next action is owner approval of the three proposed requirements before implementation.
+Locks, exceptions, catalog identity and exception scoring need a separate Phase 3 decision. No new rules, model integration or protocol changes.
+
+## Candidate handoff
+
+The owner approved the plan at f06fddb, including strict per-source validation, startup refusal and rejection before discovery. Merge and release are separate decisions. The original 14 focused cases failed before implementation. See [unit checks](../../../tests/unit/core/policy-version.test.ts), [built comparisons](../../../verification/policy-version.mjs) and [guard probes](../../../verification/policy-guards.mjs).
+
+For a three-way comparison, build 272eb67 in a separate directory and run `node verification/policy-version.mjs /path/to/that/checkout` from the built candidate. Without the argument the same script in `npm run assess` compares the two candidate formats. Run `node verification/mutations.mjs` to exercise policyString, policyBase, policyRequest and policyLLM with restoration controls. Use two workers and bounded sequential checks. Record the reviewed commit, actual outcomes, limitations and cleanup in the release verification record before the PR.

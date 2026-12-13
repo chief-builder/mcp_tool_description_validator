@@ -7,6 +7,8 @@ contain breaking changes).
 
 ## Unreleased
 
+- Accept optional numeric `policyVersion: 1` on files, library settings and HTTP configuration. Existing unversioned inputs retain their behavior. Unsupported markers fail before evaluation, including at server startup for host settings. See the [migration and rollback instructions](README.md#configuration).
+
 ## [0.3.0](https://github.com/chief-builder/mcp_tool_description_validator/releases/tag/v0.3.0) - 2026-12-12
 
 See the [upgrade guide](docs/RELEASE-0.3.0.md) for the verdict matrix, TypeScript example and rollback steps.

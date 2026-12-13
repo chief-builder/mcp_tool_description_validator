@@ -13,7 +13,11 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { serve, type ServerType } from '@hono/node-server';
 import { validate } from '../core/validator.js';
-import { validateRequestConfig, type ConfigOverrides } from '../core/config.js';
+import {
+  checkServerPolicyVersion,
+  validateRequestConfig,
+  type ConfigOverrides,
+} from '../core/config.js';
 import { VERSION } from '../version.js';
 import type { ToolDefinition, ValidatorConfig } from '../types/index.js';
 
@@ -101,6 +105,8 @@ function mergeRequestConfig(
  * @returns Configured Hono application with /health and /validate
  */
 export function createApp(options: CreateAppOptions = {}) {
+  const base = options.config && { ...options.config };
+  if (base) checkServerPolicyVersion(base);
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
   const maxTools = options.maxTools ?? DEFAULT_MAX_TOOLS;
   const log = options.logger ?? jsonLineLogger;
@@ -221,7 +227,7 @@ export function createApp(options: CreateAppOptions = {}) {
       try {
         const result = await validate(toolsWithSource, {
           config: {
-            ...mergeRequestConfig(options.config, overrides),
+            ...mergeRequestConfig(base, overrides),
             llm: undefined,
           },
           discoverConfig: false,

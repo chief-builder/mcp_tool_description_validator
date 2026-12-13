@@ -224,7 +224,7 @@ is meant for local or trusted-network use. Requests are untrusted:
   to 64 container levels and 50,000 JSON values including the root (`400`).
 - HTTP validation suppresses model analysis even when the startup configuration
   enables it. Use a trusted CLI or library call for optional model analysis.
-- `config` may override `rules`, `output`, `specVersion`,
+- `config` may declare `policyVersion` and override `rules`, `output`, `specVersion`,
   `discoverySpecVersion` and `profile`. It is validated like a config file;
   unknown keys, unknown rule IDs, invalid severities, and any `llm` section are
   rejected with `400 Invalid request configuration`.
@@ -255,6 +255,20 @@ sequenceDiagram
 
 ## Configuration
 
+The optional numeric field `policyVersion: 1` selects the current configuration format. Existing files work unchanged. To migrate, upgrade the validator and any HTTP service first, then add the first line below to your file.
+
+```yaml
+policyVersion: 1
+profile: governance
+specVersion: '2025-11-25'
+rules:
+  BP-005: warning
+```
+
+The format version grants no extra permissions. Pin the package for a specific rule set and select the MCP target separately. A file, inline override or HTTP request may omit the marker independently. Each layer must be valid before merging. Existing precedence still applies, including explicit CLI flags over files.
+
+A quoted `"1"`, null or an unsupported version fails before evaluation. The CLI exits with code 2, the library throws or rejects, and an invalid HTTP request configuration returns 400. A bad host marker stops startup. Requests cannot set `llm`. Older validators reject the new field. For rollback restore the equivalent unversioned inputs before downgrading. Never remove an unknown version to bypass validation.
+
 Configuration is discovered from the working directory, in order:
 `mcp-validate.config.yaml`, `mcp-validate.config.yml`,
 `mcp-validate.config.json`, `.mcp-validaterc` (plus `.yaml`/`.yml`/`.json`
@@ -264,6 +278,7 @@ rule IDs and invalid values fail with a descriptive error.
 
 | Key | Values | Default | Description |
 |---|---|---|---|
+| `policyVersion` | numeric `1` | omitted | Configuration format |
 | `rules.<RULE-ID>` | `true`/`on`, `false`/`off`, `error`, `warning`, `suggestion` | all enabled | Disable a rule or override its severity |
 | `output.format` | `human`, `json`, `sarif` | `human` | Report format |
 | `output.verbose` | boolean | `false` | Show suggestions and LLM detail |
