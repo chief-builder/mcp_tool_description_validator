@@ -40,11 +40,13 @@ function targets(id, key, rows) {
 
 function checkHits(issues, expected, profile, setting, label) {
   const unmatched = [...issues];
-  for (const [authority, original, path, key, fragment] of expected) {
+  for (const [authority, original, path, key, fragment, match] of expected) {
     const index = unmatched.findIndex(
       (x) =>
         (x.path ?? '(tool)') === path &&
-        (!fragment || x.message.includes(fragment))
+        (match === 'exact'
+          ? x.message === fragment
+          : !fragment || x.message.includes(fragment))
     );
     assert.ok(index >= 0, label + ' missing ' + key + ' at ' + path);
     const [hit] = unmatched.splice(index, 1);
@@ -73,6 +75,7 @@ export async function verifyMatrix() {
   ];
   const seen = new Set();
   let runs = 0;
+  let substitutions = 0;
   for (const { id, key = contracts[id][0][3], problem, control } of inputs) {
     const label = id + '/' + key;
     assert.ok(!seen.has(label), 'Repeated input ' + label);
@@ -117,6 +120,22 @@ export async function verifyMatrix() {
             setting,
             ctx
           );
+          // Replay real findings against every sibling on the same field.
+          // A correct count or shared severity must not mask a wrong message.
+          if (active && mode === 'trigger' && profile === 'governance') {
+            for (const row of wanted) {
+              for (const sibling of rows) {
+                if (row[2] !== sibling[2] || row[3] === sibling[3]) continue;
+                const swapped = wanted.map((r) => (r === row ? sibling : r));
+                assert.throws(
+                  () => checkHits(hits, swapped, profile, setting, ctx),
+                  / missing /,
+                  ctx + ' also matched ' + sibling[3]
+                );
+                substitutions++;
+              }
+            }
+          }
           const skipped =
             applicable &&
             setting === false &&
@@ -159,6 +178,8 @@ export async function verifyMatrix() {
     required.sort(),
     'Unpaired finding records'
   );
+  assert.equal(substitutions, 102, 'Review same-field coverage');
+  console.log(substitutions, 'same-field substitutions rejected');
   console.log(
     runs,
     'additional API checks passed for',

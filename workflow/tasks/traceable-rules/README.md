@@ -69,6 +69,10 @@ To reproduce from the repository root, run `npm ci`, `npm run verify:workflow`, 
 
 The [fixed expectations](../../../verification/finding-contracts.mjs) were based on source review and sampled observations. They document current behavior. They are not an independent standards oracle. The first row of each additional rule uses the original pair. Additional rows have keyed [sibling inputs](../../../verification/rule-inputs.mjs). Paths are fixture-specific. Each target checks the original and effective severities, authority, field, multiplicity and completeness. The suite also checks skipped IDs and aggregate verdict consistency. Other IDs can report on the same tool. An inactive or disabled rule does not imply an overall pass.
 
+### Same-field checks
+
+The first review found that the partial BP-009 message contained the shorter text used for the none case. A cross-check reproduced this false pass. Both cases now use exact messages. On each applicable revision the governance trigger is also challenged with alternate keys from the same rule and field. All 102 substitutions must fail with the expected missing finding. These are checks on existing outputs, separate from the 77 corruption controls and the 1,824 API invocations.
+
 ## Handoff
 
 Review the committed records and retain findings in the release verification record. Source comments and runtime results disagree on NAM-007. SCH-009 is stricter than the automatic fetching prohibition. LLM-011 has the documented wording limitations. No behavior, transport, security guard or policy enforcement changed. Resolve catalog identity, exception scoring and trusted configuration sources before implementing policy proposals.

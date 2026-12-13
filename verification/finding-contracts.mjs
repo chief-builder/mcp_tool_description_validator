@@ -1,5 +1,5 @@
 // Fixed expectations reviewed against source and built observations. No updates at test time.
-// Each row gives authority, original severity, example field path, key and optional message discriminator.
+// Each row gives authority, original severity, example field path, key and optional message discriminator. Use exact mode for overlapping text.
 // Paths identify synthetic examples, not restrictions on user-supplied parameter names.
 export const contracts = {
   'SCH-001': [['specification', 'error', 'name', 'name']],
@@ -341,14 +341,16 @@ export const contracts = {
       'suggestion',
       'outputSchema.properties',
       'none',
-      'properties are missing',
+      'outputSchema properties are missing descriptions',
+      'exact',
     ],
     [
       'governance',
       'suggestion',
       'outputSchema.properties',
       'partial',
-      '1 of 2',
+      '1 of 2 outputSchema properties are missing descriptions',
+      'exact',
     ],
   ],
   'BP-010': [
