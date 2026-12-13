@@ -7,7 +7,7 @@ December 12, 2026 · Owner approved e07ee73 on December 12, 2026 · Implementati
 
 A team running the validator in CI or behind HTTP needs to keep its chosen rules in force while allowing a documented, temporary deviation for one reviewed tool. Ship two independently testable increments. First establish an operator-controlled lock. Then add optional exceptions inside that lock. Unlocked use remains the default. No remote policy service, model, account or additional checkout is required.
 
-The [earlier proposals](../traceable-rules/README.md) described operator authority and expiry. This plan resolves three open questions for implementation. Only an explicit host input can create a lock. Bind exceptions to the exact reviewed catalog, tool and rule. Keep the measured result intact and expose a separate decision for the gate. See the [decision diagram](../../../docs/concepts/README.md#locked-policy-and-exceptions-proposed).
+The [earlier proposals](../traceable-rules/README.md) described operator authority and expiry. This plan resolves three open questions for implementation. Only an explicit host input can create a lock. Bind exceptions to the exact reviewed catalog, tool and rule. Keep the measured result intact and expose a separate decision for the gate. See the [decision diagram](../../../docs/concepts/README.md#locked-policy-and-exceptions).
 
 ## Reproduced baseline
 
@@ -130,6 +130,9 @@ The main risks are silent loss of enforcement, stale exceptions, leaked review c
 The owner approved both increments, including authority, catalog binding, the separate decision and locked CI behavior. Publication and merge remain separate decisions.
 
 ## Verification handoff
+
+Increment A passed independent review at 9de41ba after correcting inherited markers, unknown rule keys and repeated CLI options. The [exception tests](../../../tests/unit/core/exceptions.test.ts) and [built artifact probes](../../../verification/exception-guards.mjs) cover increment B. Use the protected document only with plain JSON values. Reject ambiguous input instead of granting a waiver. The published report contains the digest and matched references only. Test the unlocked matrix against the previous main before landing.
+
 
 The three initial lock cases failed against c36601c. Run the [focused tests](../../../tests/unit/core/policy-controls.test.ts), [CLI controls](../../../verification/policy-controls.mjs) and [mutation suite](../../../verification/mutations.mjs). Compare unlocked behavior using `node verification/policy-version.mjs /path/to/built/c36601c`. Record each independent review in the final verification record.
 

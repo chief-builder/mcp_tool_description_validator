@@ -20,6 +20,8 @@ import {
   MCP_SPEC_VERSIONS,
 } from './spec-versions.js';
 import { resolveLLMConfig } from '../llm/defaults.js';
+import { requireJson } from './policy-decision.js';
+import { getRuleProvenance } from './rule-engine.js';
 import { RULES } from '../rules/index.js';
 
 // ============================================================================
@@ -173,11 +175,40 @@ const userConfigSchema = z.strictObject({
   llm: nullableSection(llmSchema),
 });
 
+const exceptionSchema = z.strictObject({
+  id: z.string().regex(/^[A-Za-z0-9_.-]+$/),
+  tool: z.string().regex(/^[A-Za-z0-9_.-]{1,128}$/),
+  rule: z
+    .string()
+    .refine(
+      (id) =>
+        Object.hasOwn(RULES, id) &&
+        getRuleProvenance(RULES[id]) !== 'specification'
+    ),
+  reason: z.string().trim().min(1),
+  catalogDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  expiresAt: z.iso
+    .datetime()
+    .refine(
+      (value) =>
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value) &&
+        Number.isFinite(Date.parse(value))
+    ),
+});
+const exceptions = z.array(exceptionSchema).refine((records) => {
+  const ids = new Set(records.map((e) => e.id));
+  const targets = new Set(
+    records.map((e) => JSON.stringify([e.catalogDigest, e.tool, e.rule]))
+  );
+  return ids.size === records.length && targets.size === records.length;
+});
+
 const operatorSchema = userConfigSchema
   .omit({ output: true, llm: true })
   .extend({
     policyVersion: z.literal(1),
     lock: z.literal(true),
+    exceptions: exceptions.optional(),
     rules: rulesSchema.optional(),
   });
 export type OperatorPolicy = z.output<typeof operatorSchema>;
@@ -191,6 +222,11 @@ export function parseOperatorPolicy(raw: unknown): OperatorPolicy {
     ![Object.prototype, null].includes(Object.getPrototypeOf(raw))
   )
     throw new Error('Invalid operator policy');
+  try {
+    requireJson(raw);
+  } catch {
+    throw new Error('Invalid operator policy');
+  }
   const parsed = operatorSchema.safeParse(raw);
   if (!parsed.success) throw new Error('Invalid operator policy');
   return parsed.data;

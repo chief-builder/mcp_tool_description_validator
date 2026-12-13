@@ -7,6 +7,8 @@ contain breaking changes).
 
 ## Unreleased
 
+- Add opt-in [operator locks](README.md#operator-policy) and expiring [exceptions](README.md#temporary-exceptions). Locked CI uses a separate decision while preserving all measured findings. HTTP rejects operator settings supplied at the request root. Unknown rule keys including `__proto__` are rejected.
+
 - Accept optional numeric `policyVersion: 1` on files, library settings and HTTP configuration. Existing unversioned inputs retain their behavior. Unsupported markers fail before evaluation, including at server startup for host settings. See the [migration and rollback instructions](README.md#configuration).
 
 ## [0.3.0](https://github.com/chief-builder/mcp_tool_description_validator/releases/tag/v0.3.0) - 2026-12-12

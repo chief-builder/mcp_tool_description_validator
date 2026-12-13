@@ -15,13 +15,15 @@ try {
     cpSync(f, join(temp, f), { recursive: true });
   const run = (target) => {
     if (target) {
-      const args = target.startsWith('lock')
-        ? ['verification/lock-guards.mjs']
-        : target.startsWith('policy')
-          ? ['verification/policy-guards.mjs']
-          : target.includes('-')
-            ? ['verification/discovery.mjs', '--probe', target]
-            : ['verification/guard-probes.mjs'];
+      const args = target.startsWith('exception')
+        ? ['verification/exception-guards.mjs', '--probe']
+        : target.startsWith('lock')
+          ? ['verification/lock-guards.mjs']
+          : target.startsWith('policy')
+            ? ['verification/policy-guards.mjs']
+            : target.includes('-')
+              ? ['verification/discovery.mjs', '--probe', target]
+              : ['verification/guard-probes.mjs'];
       const probe = spawnSync(process.execPath, args, {
         cwd: temp,
         encoding: 'utf8',
@@ -50,6 +52,50 @@ try {
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
   for (const [before, after, expected, guard] of [
+    [
+      'item.catalogDigest !== identity.digest',
+      'false',
+      'exceptionDigest',
+      true,
+    ],
+    ['identity.counts.get(item.tool) !== 1', 'false', 'exceptionUnique', true],
+    [
+      'now < Date.parse(item.expiresAt)',
+      'now <= Date.parse(item.expiresAt)',
+      'exceptionExpiry',
+      true,
+    ],
+    ['!executionFailed(issue) &&', 'true &&', 'exceptionCrash', true],
+    [
+      '!issue.incomplete && !executionFailed(issue)',
+      'true && !executionFailed(issue)',
+      'exceptionIncomplete',
+      true,
+    ],
+    [
+      '(issue.provenance === "governance" || issue.provenance === "heuristic")',
+      'true',
+      'exceptionSpec',
+      true,
+    ],
+    [
+      '{ id: match.id, issueIndex,',
+      '{ reason: match.reason, id: match.id, issueIndex,',
+      'exceptionRedact',
+      true,
+    ],
+    [
+      'const summary = aggregateResults(toolResults);',
+      'const summary = aggregateResults(toolResults.map(t => ({...t,issues: t.issues.filter(i=>i.id!=="SEC-005")})));',
+      'exceptionScore',
+      true,
+    ],
+    [
+      'result.policyDecision?.allowed ?? result.valid',
+      'result.valid',
+      'exceptionCI',
+      true,
+    ],
     [
       'throw new Error("Invalid or unreadable operator policy");',
       'return undefined;',

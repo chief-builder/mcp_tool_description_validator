@@ -5,6 +5,7 @@
  * rule execution, and result aggregation.
  */
 
+import { catalogIdentity, decidePolicy } from './policy-decision.js';
 import { relative } from 'node:path';
 import type {
   ToolDefinition,
@@ -92,13 +93,17 @@ export async function validate(
   options: ValidateOptions = {}
 ): Promise<ValidationResult> {
   const startTime = Date.now();
+  const operatorPolicy =
+    options.operatorPolicy === undefined
+      ? undefined
+      : parseOperatorPolicy(options.operatorPolicy);
 
   // Load config (explicit path or cosmiconfig discovery) and overlay
   // inline overrides per-section so they don't clobber file settings.
   const { config, filepath } = await resolveConfig(
     options.configPath,
     options.config,
-    { discover: options.discoverConfig, operatorPolicy: options.operatorPolicy }
+    { discover: options.discoverConfig, operatorPolicy }
   );
 
   // Load enabled rules based on config and targeted spec version
@@ -109,6 +114,9 @@ export async function validate(
     .map((r) => r.id);
   const rules = applicable.filter((r) => config.rules[r.id] !== false);
 
+  const identity = operatorPolicy
+    ? catalogIdentity(tools, specVersion)
+    : undefined;
   // Execute rules against all tools
   const toolResults = executeRules(
     tools,
@@ -196,6 +204,9 @@ export async function validate(
   };
 
   return {
+    ...(operatorPolicy && identity
+      ? { policyDecision: decidePolicy(identity, operatorPolicy, allIssues) }
+      : {}),
     valid: summary.issuesBySeverity.error === 0,
     compliant,
     specificationStatus,

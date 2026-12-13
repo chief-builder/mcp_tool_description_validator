@@ -276,7 +276,7 @@ async function runValidation(
 
   // Exit code. Set rather than call process.exit() so piped output
   // (large JSON/SARIF reports) is fully flushed before the process ends.
-  if (options.ci && !result.valid) {
+  if (options.ci && !(result.policyDecision?.allowed ?? result.valid)) {
     process.exitCode = 1;
   }
 }
@@ -335,7 +335,7 @@ program
   )
   .option('-v, --verbose', 'Verbose output')
   .option('-q, --quiet', 'Only show errors')
-  .option('--ci', 'CI mode: exit 1 on any error')
+  .option('--ci', 'CI mode: exit 1 on blocking errors')
   .option('--no-color', 'Disable colored output')
   .action(async (file: string | undefined, options: CLIOptions) => {
     try {

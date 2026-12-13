@@ -212,6 +212,26 @@ function pushStatus(
         ? c.red('MCP specification compliance failed.')
         : c.green('MCP specification compliance passed.')
   );
+  if (result.policyDecision) {
+    const decision = result.policyDecision;
+    lines.push(
+      'Locked policy: ' +
+        (decision.allowed ? 'ALLOW' : 'BLOCK') +
+        ' (' +
+        decision.blockingErrors +
+        ' blocking errors)'
+    );
+    lines.push('Catalog SHA-256: ' + decision.catalogDigest);
+    for (const applied of decision.applied)
+      lines.push(
+        'Exception ' +
+          applied.id +
+          ' for issue index ' +
+          applied.issueIndex +
+          ' until ' +
+          applied.expiresAt
+      );
+  }
   if (result.valid) {
     lines.push(c.green('Governance threshold passed.'));
   } else {

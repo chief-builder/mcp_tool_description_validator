@@ -17,6 +17,12 @@ import type {
   ValidationProfile,
 } from '../types/index.js';
 
+// Keep execution failure state internal so unlocked reports remain identical.
+const failures = new WeakSet<ValidationIssue>();
+export function executionFailed(issue: ValidationIssue) {
+  return failures.has(issue);
+}
+
 const SPECIFICATION_RULES = new Set([
   'SCH-001',
   'SCH-002',
@@ -100,6 +106,7 @@ export function executeRules(
           suggestion:
             'The tool definition may be malformed (e.g. non-object property schemas or excessive nesting). Other rules still ran.',
         });
+        failures.add(issues[issues.length - 1]);
         continue;
       }
 

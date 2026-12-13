@@ -261,6 +261,35 @@ Protect the launcher and a separate local JSON file containing `{"policyVersion"
 
 The document may set profile, specVersion, discoverySpecVersion and rules. Omitted settings use built-in defaults. Locked runs skip directory discovery and check explicit files, flags and request settings separately. Conflicts fail before evaluation. Keep ordinary output and local model settings in explicit trusted configuration. HTTP callers cannot select a lock, exceptions or model settings. Restart the service to change its policy. If a required policy fails, stop protected jobs until a compatible policy and binary are restored.
 
+### Temporary exceptions
+
+Run a locked validation with `--format json` and review the findings and `policyDecision.catalogDigest`. To accept an eligible error temporarily, put an entry like this in the operator file's `exceptions` array. Replace the sample digest with the reviewed value. Choose an expiry and record the reason privately.
+
+```json
+{
+  "policyVersion": 1,
+  "lock": true,
+  "exceptions": [
+    {
+      "id": "review-42",
+      "tool": "search-knowledge-base",
+      "rule": "SEC-005",
+      "catalogDigest": "059c40055882d54e61dd93a3a1c31ac76a272e85277a34b564ef8abafd668fc5",
+      "reason": "Temporary migration tracked in review-42",
+      "expiresAt": "2027-01-15T00:00:00Z"
+    }
+  ]
+}
+```
+
+Use plain JSON values. IDs use letters, digits, dots, underscores and hyphens. Each ID and catalog/tool/rule combination must be unique. The UTC deadline includes seconds and up to three fractional digits. The exception stops applying at the deadline. Delete the record to revoke it earlier and restart a running server.
+
+Matching requires a unique, case-sensitive tool name, a registered local rule and the same ordered catalog as evaluated under the same MCP target. Schema property order matters. A SHA-256 digest identifies content and cannot authenticate its source. Review changes before updating the digest. An exception covers all completed local errors for that tool and rule. Specification findings, incomplete checks and execution failures cannot receive exceptions. Only applied IDs, zero-based issue indexes and expiry times appear in the exception list in reports.
+
+- `valid`, severity, counts, maturity and specification status describe the original run. SARIF consumers can still flag an accepted error.
+- Locked `--ci` uses `policyDecision.allowed` and exits 1 for remaining blocking errors. Configuration errors exit 2. Unlocked CI still uses `valid`.
+- A pipeline requiring protocol compliance must additionally check `specificationStatus === "pass"`. A lock can set its own severity policy and does not certify completeness.
+
 ### Ordinary settings
 
 The optional numeric field `policyVersion: 1` selects the current configuration format. Existing files work unchanged. To migrate, upgrade the validator and any HTTP service first, then add the first line below to your file.
@@ -273,7 +302,7 @@ rules:
   BP-005: warning
 ```
 
-The format version grants no extra permissions. Pin the package for a specific rule set and select the MCP target separately. A file, inline override or HTTP request may omit the marker independently. Each layer must be valid before merging. Existing precedence still applies, including explicit CLI flags over files.
+The format version grants no extra permissions. Pin the package for a specific rule set and select the MCP target separately. A file, inline override or HTTP request may omit the marker independently. Each layer must be valid before merging. Existing precedence still applies, including explicit CLI flags over files in unlocked runs.
 
 A quoted `"1"`, null or an unsupported version fails before evaluation. The CLI exits with code 2, the library throws or rejects, and an invalid HTTP request configuration returns 400. A bad host marker stops startup. Requests cannot set `llm`. Older validators reject the new field. For rollback restore the equivalent unversioned inputs before downgrading. Never remove an unknown version to bypass validation.
 

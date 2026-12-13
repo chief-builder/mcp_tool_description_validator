@@ -99,9 +99,9 @@ flowchart TD
     H --> I["Use the selected MCP revision and profile"]
 ```
 
-## Locked policy and exceptions (proposed)
+## Locked policy and exceptions
 
-[Phase 3 design](../../workflow/tasks/policy-controls/README.md) · Pending owner approval. Ordinary configuration cannot activate a lock.
+[Phase 3 design](../../workflow/tasks/policy-controls/README.md) · Ordinary configuration cannot activate a lock.
 
 ```mermaid
 flowchart TD

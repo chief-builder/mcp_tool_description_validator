@@ -19,6 +19,7 @@ export type {
   ToolAnnotations,
   MCPSpecVersion,
   ValidationResult,
+  PolicyDecision,
   ValidationSummary,
   ValidationIssue,
   IssueCategory,
