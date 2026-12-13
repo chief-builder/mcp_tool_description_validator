@@ -28,6 +28,20 @@ For each ID identify each distinct finding, applicable revision and exact normat
 
 Risk includes silent policy weakening and disruption to existing callers. Keep enforcement out of this patch. Before implementation register requirements, decide trusted configuration sources for each interface and obtain explicit owner approval. Roll back by restoring the prior validator and matching legacy configuration together. Stop evaluation where a required lock cannot be maintained.
 
+## TR-02 · Pilot evidence
+
+On December 12, 2026 the author tested the unchanged validator at c56c3a7 on Node 24.24.0. See the [record template](../../rules/TEMPLATE.md) and [decision diagram](../../../docs/concepts/README.md). From the repository root run `npm ci`, `npm run build`, then `node verification/traceable-rules.mjs`. Local synthetic inputs use the public library with configuration discovery disabled. Each case runs under both profiles and both supported revisions.
+
+| Finding | Cases per combination | Total passed | Boundary |
+|---|---:|---:|---|
+| [SCH-002](../../rules/SCH-002.md) | 7 | 28 | Omission versus non-string, downgrade and disabled check |
+| [BP-005](../../rules/BP-005.md) | 5 | 20 | Ten versus eleven bounded, described fields |
+| [LLM-011](../../rules/LLM-011.md) | 16 | 64 | Name, hint, both paths and wording ambiguity |
+
+The missing SCH-002 record failed the first inventory check. The first unbounded parameter fixture also triggered SEC-001 and LLM-006. Descriptions and bounds isolate BP-005. All eight [raw counts](observations.md) matched the public results in each combination. The author initially predicted one suggestion for create_order with “Order record.” The broad verb pattern matched record. Preserve that zero as an observed limitation with “Order details.” as the positive trigger. No product expectation changed.
+
+The [offline reference comparison](../../../verification/reference.mjs) checked 26 sampled shapes per pinned revision with zero mismatches. Reproduce with [these inputs](../../VERIFICATION.md). This does not establish full protocol coverage or the usefulness of a heuristic.
+
 ## Handoff
 
-Next, verify LLM-011 through the built validator and compare raw and public counts. No concept or procedure changed in this planning patch. No protocol or guard changes. Live checks and mutations do not apply to these notes. Full checkout checks, CI and independent review remain outstanding. Follow [project safety and review rules](../../PROJECT.md) before a PR.
+Review the pilot before expanding to the remaining 54 records. The pilot checks three records only. No guard, protocol behavior, runtime scoring or enforcement changed. Live and guard mutation checks are outside this documentation and offline verification change. POL labels above are provisional. Resolve catalog identity, exception scoring and trusted configuration sources before approval.

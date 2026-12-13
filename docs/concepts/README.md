@@ -59,3 +59,20 @@ flowchart TD
 ```
 
 An independent verifier can be a separate agent or human. CI checks the record and replays tests. The owner decides whether to publish.
+
+## Tracing a finding
+
+A [rule record](../../workflow/rules/TEMPLATE.md) connects the reported field to its authority. For example, a numeric description violates the Tool schema even when a team downgrades the error. Eleven parameters trigger a local warning. A deletion warning depends on the wording the heuristic recognizes.
+
+```mermaid
+flowchart TD
+    A["Finding ID and field"] --> B{"Source of expectation"}
+    B -->|Specification| C["Check revision and clause"]
+    B -->|Governance| D["Check team threshold"]
+    B -->|Heuristic| E["Challenge the wording"]
+    C --> F["Compare trigger and control"]
+    D --> F
+    E --> F
+    F --> G["Inspect specification status"]
+    F --> H["Inspect effective severity and policy verdict"]
+```
