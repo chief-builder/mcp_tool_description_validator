@@ -1,0 +1,33 @@
+# 0.4.0 · Traceable rules
+
+December 12, 2026 · SPEC and POLICY · proposed branch `traceable-rules` · base efbb9a5339733aeb6e62d8bfa88095b7510725c9
+
+A tool author needs to distinguish a protocol obligation from a team preference before deciding whether to change a definition. Begin with the existing findings. Preserve profiles, IDs, verdicts and scores. Exclude new rules, replay, model calls and integrations.
+
+## TR-01 · Inventory
+
+Author static check on main. Extract the identifiers from each exported rule array referenced by [the registry](../../../src/rules/index.ts), normalize the imported names to hyphenated IDs and compare sets with the [historical matrix](../../../docs/assessment/RULES.md) and [pair definitions](../../../verification/rule-pairs.mjs). All three sets contain the same 57 IDs. This checks references only. Review individual clauses and rerun the built pairs before claiming coverage.
+
+| Family | Count | Active IDs |
+|---|---:|---|
+| SCH | 11 | SCH-001, SCH-002, SCH-003, SCH-004, SCH-005, SCH-006, SCH-007, SCH-008, SCH-009, SCH-010, SCH-011 |
+| NAM | 7 | NAM-002, NAM-003, NAM-004, NAM-005, NAM-006, NAM-007, NAM-008 |
+| SEC | 11 | SEC-001, SEC-002, SEC-003, SEC-004, SEC-005, SEC-006, SEC-007, SEC-008, SEC-009, SEC-010, SEC-011 |
+| LLM | 13 | LLM-001, LLM-002, LLM-003, LLM-004, LLM-005, LLM-006, LLM-007, LLM-008, LLM-009, LLM-010, LLM-011, LLM-012, LLM-013 |
+| BP | 15 | BP-001, BP-002, BP-003, BP-004, BP-005, BP-006, BP-007, BP-008, BP-009, BP-010, BP-011, BP-012, BP-013, BP-014, BP-015 |
+
+## TR-02 · Record acceptance
+
+For each ID identify each distinct finding, applicable revision and exact normative clause or local rationale, severity, profile and override effects, trigger, control, ambiguity and evidence. Reject duplicate or missing records and stale IDs. Compare the built registry against the records and exercise each pair across supported revisions. Start with the [LLM-011 observations](observations.md). Review mixed-authority rules per finding.
+
+## Proposed policy decisions · owner approval pending
+
+- POL-04. Preserve existing unversioned behavior. For explicit versioned inputs reject unknown versions before evaluation. Compare equivalent legacy and supported files against identical tools.
+- POL-05. Only a trusted operator can select a lock. Reject conflicting caller overrides before evaluating. An identical request with permitted overrides in unlocked mode remains the control. Untrusted requests must never supply their own lock or exceptions.
+- POL-06. Limit exceptions to an exact tool and policy rule with a reason and UTC expiry. Keep the original finding visible. Never waive protocol violations. Check one instant before expiry, at expiry and after it, plus a different tool. At expiry the exception stops applying.
+
+Risk includes silent policy weakening and disruption to existing callers. Keep enforcement out of this patch. Before implementation register requirements, decide trusted configuration sources for each interface and obtain explicit owner approval. Roll back by restoring the prior validator and matching legacy configuration together. Stop evaluation where a required lock cannot be maintained.
+
+## Handoff
+
+Next, verify LLM-011 through the built validator and compare raw and public counts. No concept or procedure changed in this planning patch. No protocol or guard changes. Live checks and mutations do not apply to these notes. Full checkout checks, CI and independent review remain outstanding. Follow [project safety and review rules](../../PROJECT.md) before a PR.

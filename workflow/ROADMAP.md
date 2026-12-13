@@ -17,9 +17,12 @@ Direction — maintain standalone specification validation, configurable governa
 
 See the [release record](releases/0.3.0/release-record.md) and [GitHub release](https://github.com/chief-builder/mcp_tool_description_validator/releases/tag/v0.3.0).
 
+## 0.4.0 · Traceable rules, versioned policy and exceptions
+
+[Rule inventory and plan](tasks/traceable-rules/README.md) in progress. Policy enforcement awaits plan approval. No runtime changes.
+
 ## Later milestones
 
-- 0.4 — clause-level rule records, versioned policy and exceptions.
 - 0.5 — portable snapshots and reproducible CLI, library and HTTP contracts.
 - 0.6 — offline task replay and deterministic graders.
 - 0.7 — controlled model pilot, subject to protocol and budget approval.
