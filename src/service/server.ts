@@ -14,7 +14,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { serve, type ServerType } from '@hono/node-server';
 import { validate } from '../core/validator.js';
 import {
-  checkServerPolicyVersion,
+  snapshotServerConfig,
   validateRequestConfig,
   type ConfigOverrides,
 } from '../core/config.js';
@@ -105,8 +105,7 @@ function mergeRequestConfig(
  * @returns Configured Hono application with /health and /validate
  */
 export function createApp(options: CreateAppOptions = {}) {
-  const base = options.config && { ...options.config };
-  if (base) checkServerPolicyVersion(base);
+  const base = options.config && snapshotServerConfig(options.config);
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
   const maxTools = options.maxTools ?? DEFAULT_MAX_TOOLS;
   const log = options.logger ?? jsonLineLogger;

@@ -140,10 +140,15 @@ const policyVersionSchema = z
 
 // Check the host layer before a request can overlay it. Do not parse or
 // change unrelated host settings at startup.
-export function checkServerPolicyVersion(config: ValidatorConfig): void {
-  if (!policyVersionSchema.safeParse(config.policyVersion).success) {
+export function snapshotServerConfig(config: ValidatorConfig): ValidatorConfig {
+  // A marker may be inherited or non-enumerable on a programmatic host.
+  const { policyVersion, ...settings } = config;
+  if (!policyVersionSchema.safeParse(policyVersion).success) {
     throw new Error('Invalid server configuration: expected policyVersion 1');
   }
+  return policyVersion === undefined
+    ? settings
+    : { ...settings, policyVersion };
 }
 
 const userConfigSchema = z.strictObject({

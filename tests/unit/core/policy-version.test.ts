@@ -150,3 +150,16 @@ it('accepts the public version literal and rejects unsupported versions at compi
   // @ts-expect-error Only version 1 is supported by the public configuration.
   expect(() => mergeConfig({ policyVersion: 2 })).toThrow(/policyVersion/);
 });
+
+it('checks host markers even when a shallow copy would omit them', () => {
+  const hidden = Object.defineProperty(getDefaultConfig(), 'policyVersion', {
+    value: 2,
+  });
+  const inherited = Object.assign(
+    Object.create({ policyVersion: 2 }),
+    getDefaultConfig()
+  );
+  for (const config of [hidden, inherited]) {
+    expect(() => createApp({ config })).toThrow(/server.*policyVersion/s);
+  }
+});

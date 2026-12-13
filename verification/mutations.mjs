@@ -55,8 +55,8 @@ try {
       true,
     ],
     [
-      'if (base) checkServerPolicyVersion(base);',
-      'if (base) delete base.policyVersion;',
+      'policyVersionSchema.safeParse(policyVersion)',
+      'policyVersionSchema.safeParse(undefined)',
       'policyBase',
       true,
     ],
