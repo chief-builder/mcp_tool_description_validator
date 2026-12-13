@@ -28,7 +28,7 @@ For each ID identify each distinct finding, applicable revision and exact normat
 
 Risk includes silent policy weakening and disruption to existing callers. Keep enforcement out of this patch. Before implementation register requirements, decide trusted configuration sources for each interface and obtain explicit owner approval. Roll back by restoring the prior validator and matching legacy configuration together. Stop evaluation where a required lock cannot be maintained.
 
-## TR-02 · Pilot evidence
+## TR-02 · Original pilot evidence
 
 On December 12, 2026 the author tested the unchanged validator at c56c3a7 on Node 24.24.0. See the [record template](../../rules/TEMPLATE.md) and [decision diagram](../../../docs/concepts/README.md). From the repository root run `npm ci`, `npm run build`, then `node verification/traceable-rules.mjs`. Local synthetic inputs use the public library with configuration discovery disabled. Each case runs under both profiles and both supported revisions.
 
@@ -41,6 +41,14 @@ On December 12, 2026 the author tested the unchanged validator at c56c3a7 on Nod
 The missing SCH-002 record failed the first inventory check. The first unbounded parameter fixture also triggered SEC-001 and LLM-006. Descriptions and bounds isolate BP-005. All eight [raw counts](observations.md) matched the public results in each combination. The author initially predicted one suggestion for create_order with “Order record.” The broad verb pattern matched record. Preserve that zero as an observed limitation with “Order details.” as the positive trigger. No product expectation changed.
 
 The [offline reference comparison](../../../verification/reference.mjs) checked 26 sampled shapes per pinned revision with zero mismatches. Reproduce with [these inputs](../../VERIFICATION.md). This does not establish full protocol coverage or the usefulness of a heuristic.
+
+## TR-02 · Verification after pilot review
+
+The original 112 cases remain the baseline. The follow-up exercises escalation or downgrade and disabling on every positive example, including both LLM-011 warnings together and each in isolation. The [public API check](../../../verification/traceable-rules.mjs) compares exact messages without relying on output order. A wording change needs review because the API has no separate finding codes. The identifiers in the records are local to verification.
+
+Author check on Node 24.24.0 against the unchanged runtime from cf22af4 passed 160 cases (36 SCH-002, 20 BP-005 and 104 LLM-011). Reproduce with `npm run assess` after `npm ci`. The existing contract job runs this check. The [record checks](../../../verification/record-checks.mjs) compare the full inventory with the built default registry, then require exactly the three pilot records. Adding another record requires an intentional pilot update.
+
+The old shared row failed the new metadata check before migration. All 22 in-memory counterexamples were rejected for the expected reason. They cover missing and additional records, mismatched headings, duplicate and stale metadata, missing sections or revision labels, stale inventory IDs and substituted or repeated warnings. Reversed warning order passes. The clean records are rechecked after the controls. Structural checks cannot establish the accuracy of prose or cited clauses. Review those separately.
 
 ## Handoff
 

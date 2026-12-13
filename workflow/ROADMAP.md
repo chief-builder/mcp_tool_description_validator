@@ -19,7 +19,7 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 
 ## 0.4.0 · Traceable rules, versioned policy and exceptions
 
-[Three-rule pilot](tasks/traceable-rules/README.md) covers 3 of 57 records. All 112 built API cases passed locally. Policy enforcement awaits plan approval. No runtime changes.
+[Three-rule pilot](tasks/traceable-rules/README.md) covers 3 of 57 records. All 160 built API cases passed locally and 22 negative controls were rejected. Policy enforcement awaits plan approval. No runtime changes.
 
 ## Later milestones
 

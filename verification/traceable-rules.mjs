@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { checkWarnings, verifyRecords } from './record-checks.mjs';
 import { getDefaultConfig, validate } from '../dist/index.js';
 
 const fields = (count) => ({
@@ -35,6 +35,7 @@ const pilot = [
       [{ description: undefined }, 0],
       [{ description: '' }, 0],
     ],
+    ['type'],
   ],
   [
     'BP-005',
@@ -46,6 +47,7 @@ const pilot = [
       [fields(10), 0],
       [fields(0), 0],
     ],
+    ['count'],
   ],
   [
     'LLM-011',
@@ -54,40 +56,37 @@ const pilot = [
     'description',
     [
       ...[false, true].flatMap((hint) => [
-        [deletion('Order record.', hint), hint ? 2 : 1],
+        [deletion('Order record.', hint), hint ? ['name', 'hint'] : ['name']],
         [
           deletion(
             'Permanently deletes an order. Warning: this cannot be undone.',
             hint
           ),
-          0,
+          [],
         ],
-        [deletion('Does not delete an order.', hint), 0],
-        [deletion('', hint), 0],
-        [deletion('Does not change the order.', hint), hint ? 2 : 1],
+        [deletion('Does not delete an order.', hint), []],
+        [deletion('', hint), []],
+        [
+          deletion('Does not change the order.', hint),
+          hint ? ['name', 'hint'] : ['name'],
+        ],
       ]),
-      [{ annotations: { destructiveHint: true } }, 1],
-      [{ name: 'create_order', description: 'Order record.' }, 0],
-      [{ name: 'create_order', description: 'Order details.' }, 1],
-      [{ name: 'create_order', description: 'Creates an order.' }, 0],
+      [{ annotations: { destructiveHint: true } }, ['hint']],
+      [{ name: 'create_order', description: 'Order record.' }, []],
+      [{ name: 'create_order', description: 'Order details.' }, ['name']],
+      [{ name: 'create_order', description: 'Creates an order.' }, []],
     ],
+    ['name', 'hint'],
   ],
 ];
+verifyRecords(pilot, getDefaultConfig().rules);
 let runs = 0;
 for (const [id, authority, severity, path, cases] of pilot) {
-  assert.ok(Object.hasOwn(getDefaultConfig().rules, id), id);
-  const record = readFileSync(
-    new URL('../workflow/rules/' + id + '.md', import.meta.url),
-    'utf8'
-  );
-  assert.ok(record.startsWith('# ' + id + ' '), id);
-  assert.ok(
-    record.includes('| ' + authority + ' | ' + severity + ' | ' + path + ' |'),
-    id
-  );
+  const start = runs;
   for (const specVersion of ['2025-11-25', '2026-07-28']) {
     for (const profile of ['governance', 'compliance']) {
-      const probe = async (patch, count, setting) => {
+      const probe = async (patch, expected, setting) => {
+        const count = id === 'LLM-011' ? expected.length : expected;
         const raw = {
           name: 'get_order',
           description: 'Get an order by reference.',
@@ -122,6 +121,7 @@ for (const [id, authority, severity, path, cases] of pilot) {
         );
         const matches = result.issues.filter((x) => x.id === id);
         assert.equal(matches.length, count, label);
+        if (id === 'LLM-011') checkWarnings(matches, raw.name, expected);
         for (const issue of matches) {
           assert.deepEqual(
             [
@@ -151,12 +151,20 @@ for (const [id, authority, severity, path, cases] of pilot) {
         );
         runs++;
       };
-      for (const [patch, count] of cases) await probe(patch, count);
-      const [trigger, count] = cases[0];
-      await probe(trigger, count, severity === 'error' ? 'warning' : 'error');
-      await probe(trigger, 0, false);
+      for (const [patch, expected] of cases) {
+        await probe(patch, expected);
+        if (id === 'LLM-011' ? expected.length : expected) {
+          await probe(
+            patch,
+            expected,
+            severity === 'error' ? 'warning' : 'error'
+          );
+          await probe(patch, id === 'LLM-011' ? [] : 0, false);
+        }
+      }
     }
   }
-  console.log(id, (cases.length + 2) * 4, 'checks passed');
+  console.log(id, runs - start, 'checks passed');
 }
+assert.equal(runs, 160, 'Unexpected pilot coverage');
 console.log(runs, 'built API checks passed');
