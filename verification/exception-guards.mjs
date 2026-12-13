@@ -36,6 +36,20 @@ const entry = {
   reason: 'NONPUBLIC-REASON',
 };
 const checks = {};
+async function rejectsCatalog(tools) {
+  try {
+    await run(tools, [entry]);
+    return false;
+  } catch (e) {
+    return /Invalid catalog/.test(e.message);
+  }
+}
+checks.exceptionAccessor = await rejectsCatalog([
+  Object.defineProperty({ ...tool }, 'source', { get: () => tool.source }),
+]);
+checks.exceptionElement = await rejectsCatalog(
+  Object.defineProperty([tool], 0, { get: () => tool })
+);
 const accepted = await run([tool], [entry]);
 checks.exceptionScore =
   accepted.summary.maturityScore === 91 &&

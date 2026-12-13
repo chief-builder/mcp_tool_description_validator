@@ -185,3 +185,29 @@ it('never excepts execution failures or incomplete checks', async () => {
   ]);
   expect((await run([echo], [record])).policyDecision!.applied).toEqual([]);
 });
+it('rejects accessor-backed identity without invoking getters', async () => {
+  const getter = vi.fn(() => echo);
+  const catalog = [echo];
+  Object.defineProperty(catalog, 0, { get: getter });
+  const source = vi.fn(() => echo.source);
+  const raw = vi.fn(() => ({ outputSchema: {} }));
+  for (const tools of [
+    catalog,
+    [Object.defineProperty({ ...echo }, 'source', { get: source })],
+    [
+      {
+        ...echo,
+        source: Object.defineProperty({ ...echo.source }, 'raw', { get: raw }),
+      },
+    ],
+    [
+      {
+        ...echo,
+        source: { ...echo.source, raw: Object.create({ outputSchema: {} }) },
+      },
+    ],
+  ]) {
+    await expect(run(tools)).rejects.toThrow(/catalog/);
+  }
+  for (const read of [getter, source, raw]) expect(read).not.toHaveBeenCalled();
+});

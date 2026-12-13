@@ -52,6 +52,13 @@ try {
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
   for (const [before, after, expected, guard] of [
+    ['fieldValue(tool, "source")', 'tool.source', 'exceptionAccessor', true],
+    [
+      'Object.getOwnPropertyDescriptor(tools, index)',
+      '{value:tools[index],enumerable:true}',
+      'exceptionElement',
+      true,
+    ],
     [
       'item.catalogDigest !== identity.digest',
       'false',

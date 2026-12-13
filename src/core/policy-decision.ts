@@ -1,3 +1,4 @@
+import { types } from 'node:util';
 import { createHash } from 'node:crypto';
 import type { OperatorPolicy } from './config.js';
 import type {
@@ -21,7 +22,7 @@ export function requireJson(
     (typeof value === 'number' && Number.isFinite(value))
   )
     return;
-  if (typeof value !== 'object' || seen.has(value))
+  if (typeof value !== 'object' || types.isProxy(value) || seen.has(value))
     throw new Error('Invalid JSON data');
   const array = Array.isArray(value);
   if (
@@ -41,7 +42,7 @@ export function requireJson(
       typeof key !== 'string' ||
       !d.enumerable ||
       !('value' in d) ||
-      (array && !/^(0|[1-9][0-9]*)$/.test(key))
+      (array && (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length))
     )
       throw new Error('Invalid JSON field');
     requireJson(d.value, seen);
@@ -60,27 +61,39 @@ const fields = [
   'annotations',
   '_meta',
 ] as const;
+// Read data properties only. Getters could return different identities
+// during hashing and evaluation.
+function fieldValue(record: object, key: string): unknown {
+  if (
+    types.isProxy(record) ||
+    ![Object.prototype, null].includes(Object.getPrototypeOf(record))
+  )
+    throw new Error();
+  const d = Object.getOwnPropertyDescriptor(record, key);
+  if (!d && !(key in record)) return undefined;
+  if (!d || !('value' in d) || !d.enumerable) throw new Error();
+  return d.value;
+}
+
 function project(tool: ToolDefinition) {
   const data: Record<string, unknown> = {};
-  if (![Object.prototype, null].includes(Object.getPrototypeOf(tool)))
-    throw new Error();
-  for (const field of fields) {
-    const descriptor = Object.getOwnPropertyDescriptor(tool, field);
-    if (descriptor && (!('value' in descriptor) || !descriptor.enumerable))
-      throw new Error();
-    if (tool[field] !== undefined) data[field] = tool[field];
+  for (const key of fields) {
+    const value = fieldValue(tool, key);
+    if (value !== undefined) data[key] = value;
   }
-  const raw = tool.source?.raw;
-  if (
-    tool.outputSchema === undefined &&
-    raw &&
-    typeof raw === 'object' &&
-    !Array.isArray(raw) &&
-    'outputSchema' in raw
-  ) {
-    const d = Object.getOwnPropertyDescriptor(raw, 'outputSchema');
-    if (!d || !('value' in d)) throw new Error();
-    data.rawOutputSchema = d.value;
+  const source = fieldValue(tool, 'source');
+  if (source !== undefined && source !== null) {
+    if (typeof source !== 'object') throw new Error();
+    const raw = fieldValue(source, 'raw');
+    if (
+      data.outputSchema === undefined &&
+      raw &&
+      typeof raw === 'object' &&
+      !Array.isArray(raw)
+    ) {
+      const fallback = fieldValue(raw, 'outputSchema');
+      if ('outputSchema' in raw) data.rawOutputSchema = fallback;
+    }
   }
   return data;
 }
@@ -90,7 +103,19 @@ export function catalogIdentity(
   revision: MCPSpecVersion
 ) {
   try {
-    const projected = tools.map(project);
+    if (
+      types.isProxy(tools) ||
+      !Array.isArray(tools) ||
+      Object.getPrototypeOf(tools) !== Array.prototype ||
+      Reflect.ownKeys(tools).length !== tools.length + 1
+    )
+      throw new Error();
+    const projected = [];
+    for (let index = 0; index < tools.length; index++) {
+      const d = Object.getOwnPropertyDescriptor(tools, index);
+      if (!d || !d.enumerable || !('value' in d)) throw new Error();
+      projected.push(project(d.value));
+    }
     requireJson(projected);
     const digest = createHash('sha256')
       .update(JSON.stringify(['catalog-v1', revision, projected]))
