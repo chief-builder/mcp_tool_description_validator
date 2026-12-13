@@ -1,0 +1,41 @@
+{
+  "kind": "review",
+  "author": "Codex implementation session",
+  "verifier": "Independent read-only agents /root/controls_review and /root/lock_recheck",
+  "revision": "e851cb7298d108897d2a31294cf0972746dfd146",
+  "approval": "Owner approved the Phase 3 design at e07ee73 before implementation. Includes operator authority, locked configuration, exact catalog binding, expiry and separate CI semantics. Merge and publication remain separate decisions.",
+  "protocol": false,
+  "security": true,
+  "concept": true,
+  "verdict": "pass",
+  "method": "Read-only diff reviews from c36601c. controls_review challenged 81475a3. lock_recheck verified 9de41ba using nine HTTP and six CLI probes before increment B. The same verifier challenged 6984d55 and confirmed e851cb7 with seven ambiguous inputs, fixed digest, active exception, unchanged score and findings, quiet and SARIF output, four mismatches and six HTTP probes. Author ran the full checks separately.",
+  "findings": [
+    {
+      "finding": "The initial lock accepted inherited markers and the record parser dropped an unknown __proto__ key.",
+      "answer": "Require plain JSON operator records, own markers and explicit rejection of the hidden rule key. Rechecked both server and request paths.",
+      "status": "resolved"
+    },
+    {
+      "finding": "Repeated CLI options could hide an earlier conflict and duplicate policy paths exited 1.",
+      "answer": "Track supplied options and check repetitions before loading the lock. Repeated policy paths and conflicting settings exit 2. Normalized aliases pass.",
+      "status": "resolved"
+    },
+    {
+      "finding": "Getter-backed catalog entries and raw tool sources could change between hashing and evaluation.",
+      "answer": "Reject ambiguous arrays, proxies and accessor descriptors on the projected inputs. Seven independent rejection cases passed without invoking getters.",
+      "status": "resolved"
+    },
+    {
+      "finding": "The author mutation rehearsal initially exercised a crash twice because the incomplete probe lost its rule receiver.",
+      "answer": "Bind the original rule receiver and explicitly assert the incomplete flag. Repeat the full mutation list.",
+      "status": "resolved"
+    }
+  ],
+  "externalLive": "Skipped. No external models or services required. Protocol acceptance did not change.",
+  "residualRisk": "The operator must protect the launcher and policy file. The digest binds the ordered evaluated fields and revision, not the origin or unconsumed extensions. Property order can require renewed review. Expiry depends on the host clock. A separate specification gate remains necessary for strict consumers.",
+  "nextAction": "Review hosted checks and seek owner merge approval. Release authorization is separate.",
+  "offline": "Author, macOS Node 24.15.0. Clean archive e851cb7 with offline npm ci. npm run check passed at default timeouts and two workers, 1124 tests, 91.55% statements and 86.30% branches. Workflow integrity, repository links and npm run assess passed. The 16 unlocked scenarios matched c36601c via CLI, API and HTTP. Separate locally packed consumer rehearsal compared baseline and candidate summaries, installed CLI, typed operator settings, locked library and HTTP conflicts. Original Phase A tests failed on baseline. Five Phase B probes failed before implementation. The getter regression failed before correction.",
+  "localLive": "Passed: 20 modern and six legacy synthetic HTTP and stdio discovery checks. Separate local HTTP counter saw zero calls across three locked conflicts and one for a compatible control. Empty catalog remained incomplete.",
+  "mutations": "All 36 isolated changes detected with clean restoration. Each new named control failed independently. exceptionAccessor, exceptionElement, exceptionDigest, exceptionUnique, exceptionExpiry, exceptionCrash, exceptionIncomplete, exceptionSpec, exceptionRedact, exceptionScore, exceptionCI, lockMissing, lockRoot, lockRequest, lockProfile, lockFile, policyString, policyBase, policyRequest, policyLLM, cycle, deadline, source, noModel, cliKey, cliURL, libraryKey, libraryURL, depth, count, http-bytes-8388609, stdio-bytes-8388609, http-tools-10001, file no unconditional pass warning, HTTP no unconditional pass false, duplicate names via repeated object.",
+  "cleanup": "Bounded sequential foreground suites and short-lived synthetic peers. Listener closed. Installed consumer and disposable mutation copies removed. All owned sessions exited and reviewers reported no remaining workers."
+}
