@@ -3,12 +3,12 @@
 ## Supported versions
 
 The project is pre-1.0. Only the latest published release receives security fixes.
-The support transition takes effect when 0.3.0 ships.
+Version 0.3.0 shipped on December 12, 2026.
 
 | Version | Supported |
 | ------- | --------- |
-| 0.3.x   | From 0.3.0 publication |
-| 0.2.x   | Until 0.3.0 publication |
+| 0.3.x   | Yes |
+| 0.2.x   | No |
 | < 0.2   | No        |
 
 ## Reporting a vulnerability
