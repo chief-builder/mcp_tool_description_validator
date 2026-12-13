@@ -411,14 +411,14 @@ Governance threshold passed.</pre>
   <section class="slide">
     <h2>Verified in this review</h2>
     <div class="grid cols-3" style="margin-bottom:1.4rem;">
-      <div class="card"><div class="big" style="color:var(--green)">1,098 / 1,098</div><p>tests passing across 74 files — rules, profiles, provenance, core, parsers, reporters, service, CLI, and integration suites</p></div>
-      <div class="card"><div class="big" style="color:var(--green)">8 / 8</div><p>Google Drive tools passed the compliance profile using legacy discovery and 2026-07-28 validation</p></div>
+      <div class="card"><div class="big" style="color:var(--green)">1,124 / 1,124</div><p>tests passing across 77 files — rules, profiles, provenance, core, parsers, reporters, service, CLI, and integration suites</p></div>
+      <div class="card"><div class="big" style="color:var(--green)">36 / 36</div><p>deliberate changes detected by regression checks in disposable builds</p></div>
       <div class="card"><div class="big" style="color:var(--green)">0</div><p>type errors — <code class="inline">tsc</code> clean over src, tests, and scripts</p></div>
     </div>
     <ul class="clean check">
       <li>CLI exercised end-to-end: human, JSON, and SARIF output; rule overrides; both supported spec revisions; YAML input; correct exit codes (0 / 1 with <code class="inline">--ci</code> / 2 on bad input).</li>
       <li>Malformed input handled gracefully — missing files, garbage JSON, and illegal tool names all produce descriptive errors, never stack traces.</li>
-      <li>Managed remote proof against Google Drive MCP: 8 tools, 0 specification findings, 86/100 on the 2026-10-02 re-run (report committed), no authorization, and no tool execution.</li>
+      <li>Historical Google Drive MCP check: 8 tools, 0 specification findings, 86/100 on the 2026-10-02 re-run (report committed), no authorization, and no tool execution.</li>
       <li>HTTP service verified: <code class="inline">/health</code>, <code class="inline">/validate</code> (200 with full result), invalid config rejected with 400 and field-level detail.</li>
     </ul>
   </section>

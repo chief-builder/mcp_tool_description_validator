@@ -271,7 +271,7 @@ mcp_tool_description_validator/
 ```json
 {
   "name": "mcp-tool-description-validator",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "exports": {
     ".": {
