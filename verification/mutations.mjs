@@ -15,11 +15,13 @@ try {
     cpSync(f, join(temp, f), { recursive: true });
   const run = (target) => {
     if (target) {
-      const args = target.startsWith('policy')
-        ? ['verification/policy-guards.mjs']
-        : target.includes('-')
-          ? ['verification/discovery.mjs', '--probe', target]
-          : ['verification/guard-probes.mjs'];
+      const args = target.startsWith('lock')
+        ? ['verification/lock-guards.mjs']
+        : target.startsWith('policy')
+          ? ['verification/policy-guards.mjs']
+          : target.includes('-')
+            ? ['verification/discovery.mjs', '--probe', target]
+            : ['verification/guard-probes.mjs'];
       const probe = spawnSync(process.execPath, args, {
         cwd: temp,
         encoding: 'utf8',
@@ -48,6 +50,31 @@ try {
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
   for (const [before, after, expected, guard] of [
+    [
+      'throw new Error("Invalid or unreadable operator policy");',
+      'return undefined;',
+      'lockMissing',
+      true,
+    ],
+    [
+      'throw new Error("Operator settings are not request options");',
+      'void 0;',
+      'lockRoot',
+      true,
+    ],
+    [
+      'if (locked && overrides) checkLayer(locked, overrides);',
+      'void 0;',
+      'lockRequest',
+      true,
+    ],
+    [
+      'layer[field] !== base[field]',
+      'field !== "profile" && layer[field] !== base[field]',
+      'lockProfile',
+      true,
+    ],
+    ['checkLayer(base, layer);', 'void 0;', 'lockFile', true],
     [
       'z.literal(1, { error: "Expected policyVersion 1" })',
       'z.union([z.literal(1), z.literal("1")])',

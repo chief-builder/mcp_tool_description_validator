@@ -13,7 +13,12 @@ import type {
   ToolValidationResult,
   MCPSpecVersion,
 } from '../types/index.js';
-import { resolveConfig, type ConfigOverrides } from './config.js';
+import {
+  resolveConfig,
+  parseOperatorPolicy,
+  type OperatorPolicy,
+  type ConfigOverrides,
+} from './config.js';
 import { loadRules } from './rule-loader.js';
 import {
   executeRules,
@@ -32,6 +37,8 @@ import { DEFAULT_MCP_SPEC_VERSION } from './spec-versions.js';
  * Options for validation functions.
  */
 export interface ValidateOptions {
+  /** Trusted host input. Never forward request fields here. */
+  operatorPolicy?: OperatorPolicy;
   /** Inline config overrides (sections may be partial) */
   config?: ConfigOverrides;
   /** Load config from file path */
@@ -91,7 +98,7 @@ export async function validate(
   const { config, filepath } = await resolveConfig(
     options.configPath,
     options.config,
-    { discover: options.discoverConfig }
+    { discover: options.discoverConfig, operatorPolicy: options.operatorPolicy }
   );
 
   // Load enabled rules based on config and targeted spec version
@@ -222,8 +229,12 @@ export async function validateFile(
   filePath: string,
   options: ValidateOptions = {}
 ): Promise<ValidationResult> {
+  const operatorPolicy =
+    options.operatorPolicy === undefined
+      ? undefined
+      : parseOperatorPolicy(options.operatorPolicy);
   const tools = await parseFile(filePath);
-  return validate(tools, options);
+  return validate(tools, { ...options, operatorPolicy });
 }
 
 /**
@@ -251,7 +262,12 @@ export async function validateServer(
   serverUrl: string,
   options: ValidateOptions = {}
 ): Promise<ValidationResult> {
+  const operatorPolicy =
+    options.operatorPolicy === undefined
+      ? undefined
+      : parseOperatorPolicy(options.operatorPolicy);
   const { config } = await resolveConfig(options.configPath, options.config, {
+    operatorPolicy,
     discover: options.discoverConfig,
   });
   const discoverySpecVersion =
@@ -265,6 +281,7 @@ export async function validateServer(
   });
   return validate(tools, {
     ...options,
+    operatorPolicy,
     config,
     runContext: {
       serverEndpoint: serverUrl,

@@ -255,6 +255,14 @@ sequenceDiagram
 
 ## Configuration
 
+### Operator policy
+
+Protect the launcher and a separate local JSON file containing `{"policyVersion":1,"lock":true}`. Run `mcp-validate tools.json --policy operator.json --ci` or `mcp-validate serve --policy operator.json`. Library and server hosts can pass the same object as the trusted `operatorPolicy` option. Never construct host options by spreading caller data. Anyone controlling the launcher can omit the policy.
+
+The document may set profile, specVersion, discoverySpecVersion and rules. Omitted settings use built-in defaults. Locked runs skip directory discovery and check explicit files, flags and request settings separately. Conflicts fail before evaluation. Keep ordinary output and local model settings in explicit trusted configuration. HTTP callers cannot select a lock, exceptions or model settings. Restart the service to change its policy. If a required policy fails, stop protected jobs until a compatible policy and binary are restored.
+
+### Ordinary settings
+
 The optional numeric field `policyVersion: 1` selects the current configuration format. Existing files work unchanged. To migrate, upgrade the validator and any HTTP service first, then add the first line below to your file.
 
 ```yaml

@@ -10,7 +10,12 @@ import { fileURLToPath } from 'node:url';
 import { Command, InvalidArgumentError, Option } from 'commander';
 import chalk from 'chalk';
 import { validateFile, validateServer } from './core/validator.js';
-import { resolveConfig, type ConfigOverrides } from './core/config.js';
+import {
+  resolveConfig,
+  readOperatorPolicy,
+  type OperatorPolicy,
+  type ConfigOverrides,
+} from './core/config.js';
 import { VERSION } from './version.js';
 import { MCP_SPEC_VERSIONS } from './core/spec-versions.js';
 import { RULES } from './rules/index.js';
@@ -31,6 +36,11 @@ import type {
 } from './types/index.js';
 
 const program = new Command();
+function singlePolicy(path: string, previous?: string) {
+  if (previous !== undefined)
+    throw new InvalidArgumentError('Provide one operator policy');
+  return path;
+}
 
 /**
  * Collect multiple --rule options into a record.
@@ -132,6 +142,7 @@ export interface CLIOptions {
   server?: string;
   format: 'human' | 'json' | 'sarif';
   config?: string;
+  policy?: string;
   specVersion?: MCPSpecVersion;
   discoverySpecVersion?: MCPSpecVersion;
   profile?: ValidationProfile;
@@ -194,7 +205,10 @@ async function runValidation(
   }
 
   // Resolve effective config (explicit path or discovery + overrides)
-  const { config } = await resolveConfig(options.config, overrides);
+  const operatorPolicy = await readOperatorPolicy(options.policy);
+  const { config } = await resolveConfig(options.config, overrides, {
+    operatorPolicy,
+  });
 
   // Handle LLM options: --llm enables analysis on top of any file config
   if (options.llm) {
@@ -203,10 +217,15 @@ async function runValidation(
 
   // Run validation with the fully-resolved config
   const result = file
-    ? await validateFile(file, { config, configPath: options.config })
+    ? await validateFile(file, {
+        config,
+        configPath: options.config,
+        operatorPolicy,
+      })
     : await validateServer(options.server!, {
         config,
         configPath: options.config,
+        operatorPolicy,
         timeout: options.timeout,
       });
 
@@ -254,6 +273,7 @@ program
       .default('human')
   )
   .option('-c, --config <path>', 'Path to config file')
+  .option('--policy <path>', 'Trusted operator policy JSON', singlePolicy)
   .addOption(
     new Option(
       '--spec-version <version>',
@@ -311,35 +331,66 @@ program
   .option('-p, --port <port>', 'Port to listen on', String(DEFAULT_PORT))
   .option('-h, --host <host>', 'Host to bind to', DEFAULT_HOST)
   .option('-c, --config <path>', 'Path to config file')
-  .action(async (options: { port: string; host: string; config?: string }) => {
-    const port = /^\d+$/.test(options.port) ? Number(options.port) : NaN;
-    if (Number.isNaN(port) || port < 0 || port > 65535) {
-      console.error(chalk.red('Error:'), `Invalid port: ${options.port}`);
-      process.exitCode = 2;
-      return;
+  .option('--policy <path>', 'Trusted operator policy JSON', singlePolicy)
+  .action(
+    async (options: {
+      port: string;
+      host: string;
+      config?: string;
+      policy?: string;
+    }) => {
+      const port = /^\d+$/.test(options.port) ? Number(options.port) : NaN;
+      if (Number.isNaN(port) || port < 0 || port > 65535) {
+        console.error(chalk.red('Error:'), `Invalid port: ${options.port}`);
+        process.exitCode = 2;
+        return;
+      }
+      // Resolve and validate the server's config once, at startup, so a bad
+      // config fails fast instead of on every request.
+      let config: ValidatorConfig;
+      let operatorPolicy: OperatorPolicy | undefined;
+      try {
+        const parent = program.opts<CLIOptions>();
+        if (parent.policy !== undefined && options.policy !== undefined)
+          throw new Error('Provide one operator policy');
+        operatorPolicy = await readOperatorPolicy(
+          options.policy ?? parent.policy
+        );
+        if (
+          operatorPolicy &&
+          (parent.config !== undefined ||
+            parent.profile !== undefined ||
+            parent.specVersion !== undefined ||
+            parent.discoverySpecVersion !== undefined ||
+            Object.keys(parent.rule).length)
+        )
+          throw new Error('Use serve --config for locked server settings');
+        ({ config } = await resolveConfig(options.config, undefined, {
+          operatorPolicy,
+        }));
+      } catch (error) {
+        console.error(
+          chalk.red('Error:'),
+          error instanceof Error ? error.message : error
+        );
+        process.exitCode = 2;
+        return;
+      }
+      const server = startServer({
+        port,
+        host: options.host,
+        config,
+        operatorPolicy,
+      });
+      server.on('error', (error: Error) => {
+        console.error(
+          chalk.red('Error:'),
+          `Cannot start server: ${error.message}`
+        );
+        process.exitCode = 2;
+      });
     }
-    // Resolve and validate the server's config once, at startup, so a bad
-    // config fails fast instead of on every request.
-    let config: ValidatorConfig;
-    try {
-      ({ config } = await resolveConfig(options.config));
-    } catch (error) {
-      console.error(
-        chalk.red('Error:'),
-        error instanceof Error ? error.message : error
-      );
-      process.exitCode = 2;
-      return;
-    }
-    const server = startServer({ port, host: options.host, config });
-    server.on('error', (error: Error) => {
-      console.error(
-        chalk.red('Error:'),
-        `Cannot start server: ${error.message}`
-      );
-      process.exitCode = 2;
-    });
-  });
+  );
 
 // Export the program for testing
 export { program };

@@ -15,6 +15,11 @@ import { serve, type ServerType } from '@hono/node-server';
 import { validate } from '../core/validator.js';
 import {
   snapshotServerConfig,
+  parseOperatorPolicy,
+  lockedConfig,
+  checkLayer,
+  validateUserConfig,
+  type OperatorPolicy,
   validateRequestConfig,
   type ConfigOverrides,
 } from '../core/config.js';
@@ -62,6 +67,8 @@ export const jsonLineLogger: Logger = (entry) => {
 
 /** Options for creating the HTTP application. */
 export interface CreateAppOptions {
+  /** Trusted server startup input only. */
+  operatorPolicy?: OperatorPolicy;
   /**
    * Server-side base configuration, resolved once at startup. Requests
    * overlay their own overrides on top of it. When omitted, the built-in
@@ -85,7 +92,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * LLM settings are removed at the call site. Requests cannot supply any.
  */
 function mergeRequestConfig(
-  base: ValidatorConfig | undefined,
+  base: ConfigOverrides | undefined,
   overrides: ConfigOverrides | undefined
 ): ConfigOverrides | undefined {
   if (!base) return overrides;
@@ -105,7 +112,17 @@ function mergeRequestConfig(
  * @returns Configured Hono application with /health and /validate
  */
 export function createApp(options: CreateAppOptions = {}) {
-  const base = options.config && snapshotServerConfig(options.config);
+  const operatorPolicy =
+    options.operatorPolicy === undefined
+      ? undefined
+      : parseOperatorPolicy(options.operatorPolicy);
+  const locked = operatorPolicy && lockedConfig(operatorPolicy);
+  const base =
+    options.config &&
+    (locked
+      ? validateUserConfig(options.config, 'server configuration')
+      : snapshotServerConfig(options.config));
+  if (locked && base) checkLayer(locked, base);
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
   const maxTools = options.maxTools ?? DEFAULT_MAX_TOOLS;
   const log = options.logger ?? jsonLineLogger;
@@ -191,10 +208,17 @@ export function createApp(options: CreateAppOptions = {}) {
 
       let overrides: ConfigOverrides | undefined;
       try {
+        if (
+          ['operatorPolicy', 'policy', 'lock', 'exceptions'].some((key) =>
+            Object.hasOwn(body, key)
+          )
+        )
+          throw new Error('Operator settings are not request options');
         overrides =
           body.config === undefined
             ? undefined
             : validateRequestConfig(body.config);
+        if (locked && overrides) checkLayer(locked, overrides);
       } catch (error) {
         return c.json(
           {
@@ -230,6 +254,7 @@ export function createApp(options: CreateAppOptions = {}) {
             llm: undefined,
           },
           discoverConfig: false,
+          operatorPolicy,
         });
         return c.json(result);
       } catch (error) {

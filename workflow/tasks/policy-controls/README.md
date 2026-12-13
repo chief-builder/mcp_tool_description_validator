@@ -1,13 +1,13 @@
 # Phase 3 · Policy locks and temporary exceptions
 
 v0.4.0 · POLICY-09 through POLICY-12 · branch `policy-controls` · base c36601c6913b498e848a98c638af51f98b5ede82
-December 12, 2026 · Proposal for owner review · No enforcement implemented
+December 12, 2026 · Owner approved e07ee73 on December 12, 2026 · Implementation candidate
 
 ## Decision
 
 A team running the validator in CI or behind HTTP needs to keep its chosen rules in force while allowing a documented, temporary deviation for one reviewed tool. Ship two independently testable increments. First establish an operator-controlled lock. Then add optional exceptions inside that lock. Unlocked use remains the default. No remote policy service, model, account or additional checkout is required.
 
-The [earlier proposals](../traceable-rules/README.md) described operator authority and expiry. This plan resolves three open questions for approval. Only an explicit host input can create a lock. Bind exceptions to the exact reviewed catalog, tool and rule. Keep the measured result intact and expose a separate decision for the gate. See the [decision diagram](../../../docs/concepts/README.md#locked-policy-and-exceptions-proposed).
+The [earlier proposals](../traceable-rules/README.md) described operator authority and expiry. This plan resolves three open questions for implementation. Only an explicit host input can create a lock. Bind exceptions to the exact reviewed catalog, tool and rule. Keep the measured result intact and expose a separate decision for the gate. See the [decision diagram](../../../docs/concepts/README.md#locked-policy-and-exceptions-proposed).
 
 ## Reproduced baseline
 
@@ -52,7 +52,7 @@ The current [HTTP overlay](../../../src/service/server.ts) intentionally permits
 
 ### POLICY-09 · Who selects policy
 
-Propose a separate, strict operator document. Supplying it activates the lock. A minimal document is `{"policyVersion":1,"lock":true}`. Require both fields exactly. Reject missing or unsupported versions, lock false, unknown fields, malformed content and unreadable files. Optional fields are profile, specVersion, discoverySpecVersion, rules and exceptions. Reuse Phase 2 validation for the shared fields. Exclude output and model settings. No inheritance, executable config, URLs or ambient discovery for this document.
+Use a separate, strict operator document. Supplying it activates the lock. A minimal document is `{"policyVersion":1,"lock":true}`. Require both fields exactly. Reject missing or unsupported versions, lock false, unknown fields, malformed content and unreadable files. Optional fields are profile, specVersion, discoverySpecVersion, rules and exceptions. Reuse Phase 2 validation for the shared fields. Exclude output and model settings. No inheritance, executable config, URLs or ambient discovery for this document.
 
 | Interface | Trusted selection | Boundary |
 |---|---|---|
@@ -127,4 +127,15 @@ For each mutation require the named test to fail for the intended reason and the
 
 The main risks are silent loss of enforcement, stale exceptions, leaked review context and consumers confusing approval with quality. Deploy readers before enabling the lock. Remove an exception and replay the baseline to revoke it. For a lock rollback stop protected jobs or traffic first. Restore the last reviewed binary and matching policy together. If no compatible lock exists, keep protected execution stopped pending an owner decision.
 
-Owner approval pending for the new operator input, exact catalog binding, separate decision and locked CI exit semantics. No runtime, release or dependency changes in this design. Baseline only, no candidate verification or independent review claimed. Next action after approval is to freeze identity vectors and write failing authority and precedence tests for increment A. Exception enforcement follows the lock review.
+The owner approved both increments, including authority, catalog binding, the separate decision and locked CI behavior. Publication and merge remain separate decisions.
+
+## Verification handoff
+
+The three initial lock cases failed against c36601c. Run the [focused tests](../../../tests/unit/core/policy-controls.test.ts), [CLI controls](../../../verification/policy-controls.mjs) and [mutation suite](../../../verification/mutations.mjs). Compare unlocked behavior using `node verification/policy-version.mjs /path/to/built/c36601c`. Record each independent review in the final verification record.
+
+Fixed identity vectors before implementation use SHA-256 on UTF-8 bytes without a newline. Preserve catalog and schema property order. Project tool fields in parser order, omit absent optional fields, exclude source labels and include raw outputSchema when it is the rule-visible fallback.
+
+| Serialized input | Digest |
+|---|---|
+| `["catalog-v1","2026-07-28",[]]` | `3479ade5ff04fc7da136cd3a7ba5ca8b37e1ef4ce9d7f2250d974e59b605ff6b` |
+| `["catalog-v1","2026-07-28",[{"name":"echo","inputSchema":{"type":"object"}}]]` | `9b8bd9457ec031d7948f39817280109d7d8997c64f3be7ee0d5df102d63cc147` |

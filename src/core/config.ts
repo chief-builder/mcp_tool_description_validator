@@ -5,6 +5,7 @@
  * Supports: mcp-validate.config.yaml, mcp-validate.config.json, .mcp-validaterc, etc.
  */
 
+import { readFile } from 'node:fs/promises';
 import { cosmiconfig } from 'cosmiconfig';
 import { z } from 'zod';
 import type {
@@ -161,6 +162,83 @@ const userConfigSchema = z.strictObject({
   llm: nullableSection(llmSchema),
 });
 
+const operatorSchema = userConfigSchema
+  .omit({ output: true, llm: true })
+  .extend({
+    policyVersion: z.literal(1),
+    lock: z.literal(true),
+    rules: rulesSchema.optional(),
+  });
+export type OperatorPolicy = z.output<typeof operatorSchema>;
+
+export function parseOperatorPolicy(raw: unknown): OperatorPolicy {
+  const parsed = operatorSchema.safeParse(raw);
+  if (!parsed.success) throw new Error('Invalid operator policy');
+  return parsed.data;
+}
+
+export async function readOperatorPolicy(path: string | undefined) {
+  if (path === undefined) return undefined;
+  try {
+    return parseOperatorPolicy(JSON.parse(await readFile(path, 'utf8')));
+  } catch {
+    throw new Error('Invalid or unreadable operator policy');
+  }
+}
+
+export function lockedConfig(policy: OperatorPolicy): ValidatorConfig {
+  const config = mergeConfig({
+    policyVersion: 1,
+    profile: policy.profile,
+    rules: policy.rules,
+    specVersion: policy.specVersion,
+    discoverySpecVersion: policy.discoverySpecVersion,
+  });
+  config.discoverySpecVersion ??= config.specVersion;
+  return config;
+}
+
+export function checkLayer(base: ValidatorConfig, layer: ConfigOverrides) {
+  for (const field of [
+    'profile',
+    'specVersion',
+    'discoverySpecVersion',
+  ] as const) {
+    if (layer[field] !== undefined && layer[field] !== base[field])
+      throw new Error('Policy conflict in ' + field);
+  }
+  for (const [id, value] of Object.entries(layer.rules ?? {})) {
+    if (value !== base.rules[id])
+      throw new Error('Policy conflict in rules.' + id);
+  }
+}
+
+async function lockedFile(
+  path: string,
+  base: ValidatorConfig
+): Promise<LoadConfigResult> {
+  let layer: Partial<ValidatorConfig>;
+  try {
+    if (!path) throw new Error();
+    const file = await createExplorer().load(path);
+    layer =
+      file && !file.isEmpty
+        ? validateUserConfig(file.config, 'explicit configuration')
+        : {};
+  } catch {
+    throw new Error('Invalid or unreadable explicit configuration');
+  }
+  checkLayer(base, layer);
+  return {
+    config: mergeConfig({
+      ...base,
+      output: { ...base.output, ...layer.output },
+      llm: layer.llm,
+    }),
+    filepath: path,
+  };
+}
+
 // Remote callers of the HTTP service may tune rules and reporting, but not
 // the LLM section: it selects a provider endpoint and credentials, which
 // would let any client send the server's API key to a host of its choice.
@@ -289,10 +367,17 @@ export async function loadConfig(
 export async function resolveConfig(
   configPath?: string,
   overrides?: ConfigOverrides,
-  options: { discover?: boolean } = {}
+  options: { discover?: boolean; operatorPolicy?: OperatorPolicy } = {}
 ): Promise<LoadConfigResult> {
-  const { config, filepath } =
-    configPath !== undefined || options.discover !== false
+  const locked =
+    options.operatorPolicy === undefined
+      ? undefined
+      : lockedConfig(parseOperatorPolicy(options.operatorPolicy));
+  const { config, filepath } = locked
+    ? configPath === undefined
+      ? { config: locked, filepath: null }
+      : await lockedFile(configPath, locked)
+    : configPath !== undefined || options.discover !== false
       ? await loadConfig(configPath)
       : { config: getDefaultConfig(), filepath: null };
 
@@ -301,6 +386,7 @@ export async function resolveConfig(
   }
 
   overrides = validateUserConfig(overrides, 'inline configuration');
+  if (locked) checkLayer(locked, overrides);
   const resolved: ValidatorConfig = {
     rules: { ...config.rules, ...(overrides.rules ?? {}) },
     output: { ...config.output, ...(overrides.output ?? {}) },

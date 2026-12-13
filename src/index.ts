@@ -48,6 +48,7 @@ export {
 // Configuration
 // ============================================================================
 
+export type { OperatorPolicy } from './core/config.js';
 export { loadConfig, mergeConfig, getDefaultConfig } from './core/config.js';
 
 // ============================================================================
