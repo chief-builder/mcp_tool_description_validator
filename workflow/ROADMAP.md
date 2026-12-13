@@ -24,9 +24,12 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 - Phase 3 · [Policy locks and temporary exceptions](tasks/policy-controls/README.md) merged in [#30](https://github.com/chief-builder/mcp_tool_description_validator/pull/30) at bab2c96. Post-merge checks passed.
 - Release · [v0.4.0](https://github.com/chief-builder/mcp_tool_description_validator/releases/tag/v0.4.0) published on GitHub December 13, 2026. [Publication evidence](releases/0.4.0/prepare-v040/notes.md) includes the verified tag, upgrade, rollback and archive checksums.
 
+## 0.5.0 · Portable snapshots and reproducible reports
+
+[Design and baseline](tasks/portable-snapshots/README.md) await approval. First preserve raw catalogs and verify snapshot integrity. Then validate offline across the CLI, library and HTTP service. Finally compare reports and verify the installed consumer. Keep model evaluation separate.
+
 ## Later milestones
 
-- 0.5 — portable snapshots and reproducible CLI, library and HTTP contracts.
 - 0.6 — offline task replay and deterministic graders.
 - 0.7 — controlled model pilot, subject to protocol and budget approval.
 - 0.8 — optional adapters driven by demonstrated demand.

@@ -131,5 +131,40 @@
     "reference": "workflow/tasks/policy-controls/README.md",
     "method": "Compare locked reports, severity, scores, redaction and exit codes under POLICY-12.",
     "status": "candidate"
+  },
+  {
+    "id": "SPEC-07",
+    "expected": "Export and import complete versioned catalogs while preserving extensions and order.",
+    "reference": "workflow/tasks/portable-snapshots/README.md",
+    "method": "Round-trip local and synthetic discovery inputs and reject partial listings.",
+    "status": "planned"
+  },
+  {
+    "id": "SPEC-08",
+    "expected": "Verify snapshot identity including extensions independently of the policy digest.",
+    "reference": "workflow/tasks/portable-snapshots/README.md",
+    "method": "Check both fixed vectors, unsupported versions and unverified edits.",
+    "status": "planned"
+  },
+  {
+    "id": "SPEC-09",
+    "expected": "Evaluate accepted snapshots offline with equivalent CLI, library and HTTP outcomes.",
+    "reference": "workflow/tasks/portable-snapshots/README.md",
+    "method": "Replay the 16 baseline cases and malformed controls across interfaces.",
+    "status": "planned"
+  },
+  {
+    "id": "POLICY-13",
+    "expected": "Keep operator authority separate and exclude transport and host secrets from portable metadata.",
+    "reference": "workflow/tasks/portable-snapshots/README.md",
+    "method": "Check conflicting settings, synthetic sentinels, request limits and side-effect counters.",
+    "status": "planned"
+  },
+  {
+    "id": "POLICY-14",
+    "expected": "Expose comparable report data while preserving measured validity and separate admission decisions.",
+    "reference": "workflow/tasks/portable-snapshots/README.md",
+    "method": "Compare relocated reports and isolated input, policy, expiry and finding changes.",
+    "status": "planned"
   }
 ]
