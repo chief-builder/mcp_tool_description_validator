@@ -1,11 +1,11 @@
 # Validator Test Strategy
 
-**Updated:** 2026-12-12
+**Updated:** 2026-12-13
 
 ## Current quality gate
 
-- 74 Vitest files
-- 1,098 tests
+- 77 Vitest files
+- 1,124 tests
 - Coverage thresholds enforced by `npm run test:coverage`: 90% statements,
   85% branches, 90% functions, 90% lines
 - ESLint and Prettier checks
@@ -31,6 +31,8 @@ repository's own files. CodeQL code scanning uses GitHub's default setup
 (repository setting), not a workflow in this repository.
 
 ## Coverage layers
+
+- Operator lock precedence, versioned policy compatibility, exact catalog matching, UTC expiry, reporting and CI decisions. Run `npm run assess` for the built interfaces and `node verification/mutations.mjs` for deliberate guard changes.
 
 1. **Rule units** — all 57 rules, malformed schemas, recursion/resource bounds,
    severity overrides, version gates, provenance, and profile behavior.

@@ -20,7 +20,9 @@ Use pass, fail, blocked or unverified for each check. Passing probes support onl
 
 Run `npm run build` then `npm run verify:discovery` on a host that permits loopback HTTP and child processes. Run `node verification/legacy-live.mjs` for a two-page listing, cycle detection and rejection of a malformed legacy schema on each transport. Both scripts use synthetic definitions only.
 
-For the upgrade test, prepare clean source directories for baseline 6759911 and the candidate. In each, run `npm ci`, `npm run build`, then `npm pack --ignore-scripts`. Keep exactly one matching tarball per directory. From the candidate run `node verification/upgrade.mjs /path/to/baseline /path/to/candidate`. The harness installs both in sequence in a temporary consumer, checks installed artifact bytes and runs a fixed fixture through the library, CLI and HTTP route. It uses lockfile metadata and removes the consumer on exit.
+For 0.4.0, prepare clean source directories for 6759911 (0.2.0), the v0.3.0 tag and the candidate. In each, run `npm ci`, `npm run build`, then `npm pack --ignore-scripts`. Keep exactly one matching tarball per directory. From the candidate run `node verification/upgrade.mjs /path/to/baseline /path/to/candidate`. Repeat for each baseline. The harness installs the baseline, candidate and original baseline again in a temporary consumer, checks installed artifact bytes and runs a fixed fixture through the library, CLI and HTTP route. It uses lockfile metadata and removes the consumer on exit.
+
+Run `node verification/policy-version.mjs /path/to/built/v0.3.0` to exercise 16 legacy and versioned scenarios. Each interface must report its own package version before comparing decisions.
 
 ## Reference comparison
 

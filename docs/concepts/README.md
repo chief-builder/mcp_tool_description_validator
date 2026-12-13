@@ -18,7 +18,7 @@ flowchart TD
     I -->|No| K["Policy passes"]
 ```
 
-Only a specification pass sets `compliant` to true. Policy drives `valid` and the CLI's `--ci` gate. Empty catalogs have no maturity score. See the [migration examples](../RELEASE-0.3.0.md).
+Only a specification pass sets `compliant` to true. Effective errors determine `valid`. Unlocked CI follows that value. Locked CI follows `policyDecision.allowed` after exception matching. Empty catalogs have no maturity score. See the [migration examples](../RELEASE-0.4.0.md).
 
 ## Live discovery
 

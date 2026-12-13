@@ -18,7 +18,13 @@ const name = 'mcp-tool-description-validator';
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const outputs = [];
 try {
-  for (const [i, dir] of process.argv.slice(2).entries()) {
+  const dirs = process.argv.slice(2);
+  assert.equal(dirs.length, 2, 'Supply baseline and candidate directories');
+  const prior = json(join(dirs[0], 'package.json')).version;
+  assert.ok(['0.2.0', '0.3.0'].includes(prior), 'Unsupported upgrade baseline');
+  assert.equal(json(join(dirs[1], 'package.json')).version, '0.4.0');
+  // Reinstall the previous binary with ordinary inputs to rehearse rollback.
+  for (const [i, dir] of [...dirs, dirs[0]].entries()) {
     const source = resolve(dir);
     const lock = json(join(source, 'package-lock.json'));
     const meta = json(join(source, 'package.json'));
@@ -124,11 +130,37 @@ try {
     assert.equal(result.http, 200);
     assert.equal(result.count, 2);
     assert.equal(cli.summary.maturityScore, result.score);
+    if (i === 1) {
+      writeFileSync(
+        join(work, 'operator.json'),
+        JSON.stringify({ policyVersion: 1, lock: true })
+      );
+      const locked = JSON.parse(
+        run(process.execPath, [
+          entry,
+          'tools.json',
+          '--policy',
+          'operator.json',
+          '--format',
+          'json',
+          '--ci',
+        ])
+      );
+      assert.equal(locked.policyDecision.allowed, true);
+      assert.equal(locked.metadata.validatorVersion, version);
+      assert.deepEqual(locked.summary, cli.summary);
+      rmSync(join(work, 'operator.json'));
+    }
+    assert.ok(!('policyDecision' in cli));
     outputs.push(result);
   }
-  assert.equal(outputs.length, 2);
-  const [before, after] = outputs;
-  assert.deepEqual(before.empty, [true, 100, null]);
+  assert.equal(outputs.length, 3);
+  const [before, after, restored] = outputs;
+  assert.deepEqual(restored, before);
+  assert.deepEqual(
+    before.empty,
+    prior === '0.2.0' ? [true, 100, null] : [false, null, 'incomplete']
+  );
   assert.deepEqual(after.empty, [false, null, 'incomplete']);
   assert.deepEqual(
     { ...before, versions: after.versions, empty: after.empty },

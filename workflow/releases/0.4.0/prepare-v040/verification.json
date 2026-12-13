@@ -1,0 +1,103 @@
+{
+  "kind": "review",
+  "author": "Codex release preparation session",
+  "verifier": "Independent read-only agent /root/release_review",
+  "revision": "56afa25cc718dba0e4c53878aeb6c8bc180cbc8a",
+  "approval": "Owner requested release preparation and final verification on December 13, 2026. No tagging, publication or merge approval inferred.",
+  "protocol": false,
+  "security": false,
+  "concept": false,
+  "verdict": "pass",
+  "method": "Reviewed bab2c96 through 9f843b4 and corrected revision 56afa25. Reviewer independently checked 40 archive entries and CLI file mode, package hash, version and lock behavior through library and HTTP, upgrade and rollback logs and documentation. Author ran full verification separately.",
+  "findings": [
+    {
+      "finding": "Current project pages still showed 1098 tests and two current examples still used 0.3.0.",
+      "answer": "Corrected the site, presentation, test plan, spec and architecture samples. Preserved dated historical reports. Repacked and repeated checks. Independent reviewer verified the corrected archive and all 1124 tests in 77 files.",
+      "status": "resolved"
+    }
+  ],
+  "offline": "Clean npm ci with cached dependencies. macOS arm64, Node 24.15.0, npm 11.12.1. Two-worker npm run check passed with default timeouts. 1124 tests in 77 files. npm run assess, validate:examples, workflow, review controls, repository links and 52 pinned schema comparisons passed. All 16 unlocked cases matched 0.3.0. Stale bundle rejected. Both upgrade and rollback sequences retained two sample tools and score 99. The rebuilt v0.3.0 tarball matched its published SHA-256. Fresh consumer without project lockfile passed with cached dependencies, including TypeScript example, locked CLI, API and HTTP handler.",
+  "localLive": "Passed: 20 modern and six legacy synthetic discovery checks across loopback HTTP and stdio. No external provider required.",
+  "externalLive": "Full and production npm audits each reported zero vulnerabilities on December 13, 2026. External MCP services and paid models skipped because this is local package verification.",
+  "mutations": "36 isolated changes detected with restored controls. No runtime guard changed in this release preparation diff.",
+  "cleanup": "Bounded sequential runs. Disposable installed consumers, mutation copies and local synthetic peers cleaned up. Reviewer reported no remaining workers.",
+  "residualRisk": "Verification samples two MCP revisions and local consumers. Windows, external providers and exhaustive interoperability remain unverified. A downgrade cannot preserve a required lock.",
+  "nextAction": "Inspect hosted checks on the evidence commit and request merge approval. Verify main and reproduce this package before submitting release assets for authorized publication.",
+  "package": {
+    "name": "mcp-tool-description-validator-0.4.0.tgz",
+    "sha256": "389ab97f2b9ac32832f7d628dabb9efa1e382ede496218bfe26bac3e02b11130",
+    "files": 40,
+    "bytes": 245739,
+    "integrity": "sha512-X165tlK+ODRRvWj6Q/2A1la5VQEYMaPK6cr18jkviZHQYD4VlnnryxH+cRAHXVFVzoIeNhkRcH/2togkF87Jnw=="
+  },
+  "coverage": {
+    "lines": {
+      "total": 2145,
+      "covered": 1978,
+      "skipped": 0,
+      "pct": 92.21
+    },
+    "statements": {
+      "total": 2249,
+      "covered": 2059,
+      "skipped": 0,
+      "pct": 91.55
+    },
+    "functions": {
+      "total": 339,
+      "covered": 316,
+      "skipped": 0,
+      "pct": 93.21
+    },
+    "branches": {
+      "total": 1833,
+      "covered": 1582,
+      "skipped": 0,
+      "pct": 86.3
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "mutationControls": [
+    "exceptionAccessor",
+    "exceptionElement",
+    "exceptionDigest",
+    "exceptionUnique",
+    "exceptionExpiry",
+    "exceptionCrash",
+    "exceptionIncomplete",
+    "exceptionSpec",
+    "exceptionRedact",
+    "exceptionScore",
+    "exceptionCI",
+    "lockMissing",
+    "lockRoot",
+    "lockRequest",
+    "lockProfile",
+    "lockFile",
+    "policyString",
+    "policyBase",
+    "policyRequest",
+    "policyLLM",
+    "cycle",
+    "deadline",
+    "source",
+    "noModel",
+    "cliKey",
+    "cliURL",
+    "libraryKey",
+    "libraryURL",
+    "depth",
+    "count",
+    "http-bytes-8388609",
+    "stdio-bytes-8388609",
+    "http-tools-10001",
+    "file no unconditional pass warning",
+    "HTTP no unconditional pass false",
+    "duplicate names via repeated object"
+  ]
+}

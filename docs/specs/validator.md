@@ -445,8 +445,10 @@ mcp-validate tools.json --llm --llm-provider anthropic
 mcp-validate tools.json --verbose
 mcp-validate tools.json --quiet  # Only errors and summary status
 
-# CI mode (exit 1 when the effective profile produced errors)
+# Unlocked CI (exit 1 on effective errors)
 mcp-validate tools.json --ci
+# Locked CI (exit 1 on remaining blocking errors)
+mcp-validate tools.json --policy operator.json --ci
 ```
 
 ### HTTP Service
@@ -507,11 +509,13 @@ Response:
 }
 ```
 
+Locked results also include `policyDecision`. See the [0.4.0 guide](../RELEASE-0.4.0.md) for gate semantics and trust boundaries.
+
 `GET /health`
 ```json
 {
   "status": "healthy",
-  "version": "0.3.0"
+  "version": "0.4.0"
 }
 ```
 
@@ -699,7 +703,7 @@ option) exit with code `1`.
 | Exit Code | Meaning |
 |-----------|---------|
 | 0 | Validation completed; without `--ci`, findings do not change the exit code |
-| 1 | `--ci` was supplied and the effective profile produced errors |
+| 1 | `--ci` was supplied and blocking errors remain after any active operator exceptions |
 | 2 | Input, configuration, connection, or protocol failure |
 
 ---
@@ -728,7 +732,7 @@ Maintain test fixtures for:
 - Invalid definitions triggering each rule
 - Edge cases (empty, malformed, large)
 
-Current quality gate: 74 test files and 1,098 tests, with coverage thresholds
+Current quality gate: 77 test files and 1,124 tests, with coverage thresholds
 of 90% statements, 85% branches, 90% functions, and 90% lines
 (`npm run test:coverage`).
 

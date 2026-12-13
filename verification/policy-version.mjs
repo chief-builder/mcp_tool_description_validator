@@ -23,6 +23,9 @@ function stable(report) {
 }
 async function client(root) {
   const api = await import(pathToFileURL(join(root, 'dist/index.js')).href);
+  const version = JSON.parse(
+    readFileSync(join(root, 'package.json'), 'utf8')
+  ).version;
   const app = api.createApp({ logger: () => {} });
   function cli(...args) {
     const r = spawnSync(
@@ -43,12 +46,13 @@ async function client(root) {
     assert.equal(response.status, 200);
     const out = cli(file, '--config', configPath, '--format', 'json');
     assert.ok([0, 1].includes(out.status), out.stderr);
-    return [
-      stable(result),
-      stable(await response.json()),
-      out.status,
-      stable(JSON.parse(out.stdout)),
-    ];
+    const http = await response.json();
+    const command = JSON.parse(out.stdout);
+    for (const report of [result, http, command]) {
+      assert.equal(report.metadata.validatorVersion, version);
+      delete report.metadata.validatorVersion;
+    }
+    return [stable(result), stable(http), out.status, stable(command)];
   }
   return { api, app, cli, run };
 }

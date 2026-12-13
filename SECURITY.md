@@ -3,13 +3,9 @@
 ## Supported versions
 
 The project is pre-1.0. Only the latest published release receives security fixes.
-Version 0.3.0 shipped on December 12, 2026.
+Check the [latest GitHub release](https://github.com/chief-builder/mcp_tool_description_validator/releases/latest) for the supported version. A candidate branch does not change support.
 
-| Version | Supported |
-| ------- | --------- |
-| 0.3.x   | Yes |
-| 0.2.x   | No |
-| < 0.2   | No        |
+For locked validation, protect the launcher and operator policy file. Never accept either from a remote request. Catalog digests identify evaluated content only. Verify the source separately and keep the host clock accurate for expiration checks.
 
 ## Reporting a vulnerability
 

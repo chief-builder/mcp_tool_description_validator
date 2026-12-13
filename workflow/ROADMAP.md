@@ -21,7 +21,8 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 
 - Phase 1 · [Rule traceability](tasks/traceable-rules/README.md) merged in [#28](https://github.com/chief-builder/mcp_tool_description_validator/pull/28) at 272eb67. Post-merge checks passed for all 57 records, 108 finding keys and 1,824 API cases.
 - Phase 2 · [Versioned policy configuration](tasks/versioned-policy/README.md) merged in [#29](https://github.com/chief-builder/mcp_tool_description_validator/pull/29) at c36601c. Post-merge checks passed for POLICY-06 through POLICY-08.
-- Phase 3 · [Policy locks and temporary exceptions](tasks/policy-controls/README.md) approved in two increments. Review lock enforcement before exception handling. Track merge and release separately.
+- Phase 3 · [Policy locks and temporary exceptions](tasks/policy-controls/README.md) merged in [#30](https://github.com/chief-builder/mcp_tool_description_validator/pull/30) at bab2c96. Post-merge checks passed.
+- Release · [0.4.0 candidate](releases/0.4.0/prepare-v040/notes.md) in verification. Publication requires separate approval for the verified main revision.
 
 ## Later milestones
 
