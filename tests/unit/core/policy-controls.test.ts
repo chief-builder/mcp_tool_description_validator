@@ -22,6 +22,9 @@ const options = { operatorPolicy: lock, discoverConfig: false };
 it('fails closed before startup', () => {
   for (const policy of [
     null,
+    Object.create(lock),
+    { ...lock, rules: JSON.parse('{"__proto__":true}') },
+
     {},
     { ...lock, lock: false },
     { ...lock, policyVersion: 2 },
@@ -82,6 +85,7 @@ it('snapshots operator rules and rejects forged authority without affecting foll
     });
   for (const body of [
     { operatorPolicy: lock },
+    { config: { rules: JSON.parse('{"__proto__":true}') } },
     { policy: 'x' },
     { lock: false },
     { exceptions: [] },

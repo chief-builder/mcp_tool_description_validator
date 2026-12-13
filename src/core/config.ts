@@ -122,7 +122,18 @@ const nullableSection = <T extends z.ZodType>(schema: T) =>
 // Unknown rule IDs (typos, retired rules) would otherwise be silently
 // ignored, leaving the user believing a rule is configured.
 const rulesSchema = z
-  .record(z.string(), ruleSettingSchema)
+  .preprocess(
+    (raw, ctx) => {
+      // The record parser strips __proto__ before refinements run.
+      if (raw && typeof raw === 'object' && Object.hasOwn(raw, '__proto__'))
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Unknown rule ID "__proto__"',
+        });
+      return raw;
+    },
+    z.record(z.string(), ruleSettingSchema)
+  )
   .superRefine((rules, ctx) => {
     for (const id of Object.keys(rules)) {
       if (!Object.hasOwn(RULES, id)) {
@@ -172,6 +183,14 @@ const operatorSchema = userConfigSchema
 export type OperatorPolicy = z.output<typeof operatorSchema>;
 
 export function parseOperatorPolicy(raw: unknown): OperatorPolicy {
+  if (
+    !raw ||
+    typeof raw !== 'object' ||
+    !Object.hasOwn(raw, 'policyVersion') ||
+    !Object.hasOwn(raw, 'lock') ||
+    ![Object.prototype, null].includes(Object.getPrototypeOf(raw))
+  )
+    throw new Error('Invalid operator policy');
   const parsed = operatorSchema.safeParse(raw);
   if (!parsed.success) throw new Error('Invalid operator policy');
   return parsed.data;

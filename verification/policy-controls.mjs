@@ -33,6 +33,9 @@ try {
   for (const args of [
     ['--config', config, '--profile', 'governance'],
     ['--profile', 'compliance'],
+    ['--profile', 'compliance', '--profile', 'governance'],
+    ['--rule', 'SEC-005=off', '--rule', 'SEC-005=on'],
+    ['--policy', policy],
     ['--rule', 'SEC-005=off'],
     ['--spec-version', '2025-11-25'],
     ['--discovery-spec-version', '2025-11-25'],

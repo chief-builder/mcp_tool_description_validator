@@ -36,10 +36,34 @@ import type {
 } from './types/index.js';
 
 const program = new Command();
-function singlePolicy(path: string, previous?: string) {
-  if (previous !== undefined)
-    throw new InvalidArgumentError('Provide one operator policy');
-  return path;
+// Commander retains only the final scalar setting. Observe occurrences
+// before dispatch so an earlier conflicting flag cannot be hidden.
+const supplied: Array<[string, string]> = [];
+function trackFlags(command: Command, fields: string[]) {
+  for (const field of fields)
+    command.on('option:' + field, (value: string) =>
+      supplied.push([field, value])
+    );
+}
+function checkLockedFlags() {
+  const seen = new Map<string, unknown>();
+  for (const [field, value] of supplied) {
+    let key = field;
+    let setting: unknown = value;
+    if (field === 'rule') {
+      const entry = Object.entries(
+        parseRuleOverrides(collectRules(value, {}))
+      )[0];
+      key = 'rules.' + entry[0];
+      setting = entry[1];
+    }
+    if (
+      seen.has(key) &&
+      (field === 'policy' || field === 'config' || seen.get(key) !== setting)
+    )
+      throw new Error('Policy conflict in ' + field);
+    seen.set(key, setting);
+  }
 }
 
 /**
@@ -205,6 +229,7 @@ async function runValidation(
   }
 
   // Resolve effective config (explicit path or discovery + overrides)
+  if (options.policy !== undefined) checkLockedFlags();
   const operatorPolicy = await readOperatorPolicy(options.policy);
   const { config } = await resolveConfig(options.config, overrides, {
     operatorPolicy,
@@ -273,7 +298,7 @@ program
       .default('human')
   )
   .option('-c, --config <path>', 'Path to config file')
-  .option('--policy <path>', 'Trusted operator policy JSON', singlePolicy)
+  .option('--policy <path>', 'Trusted operator policy JSON')
   .addOption(
     new Option(
       '--spec-version <version>',
@@ -325,13 +350,13 @@ program
   });
 
 // Add serve subcommand for HTTP service
-program
+const serveCommand = program
   .command('serve')
   .description('Start HTTP validation service')
   .option('-p, --port <port>', 'Port to listen on', String(DEFAULT_PORT))
   .option('-h, --host <host>', 'Host to bind to', DEFAULT_HOST)
   .option('-c, --config <path>', 'Path to config file')
-  .option('--policy <path>', 'Trusted operator policy JSON', singlePolicy)
+  .option('--policy <path>', 'Trusted operator policy JSON')
   .action(
     async (options: {
       port: string;
@@ -351,8 +376,8 @@ program
       let operatorPolicy: OperatorPolicy | undefined;
       try {
         const parent = program.opts<CLIOptions>();
-        if (parent.policy !== undefined && options.policy !== undefined)
-          throw new Error('Provide one operator policy');
+        if (parent.policy !== undefined || options.policy !== undefined)
+          checkLockedFlags();
         operatorPolicy = await readOperatorPolicy(
           options.policy ?? parent.policy
         );
@@ -392,6 +417,16 @@ program
     }
   );
 
+trackFlags(program, [
+  'profile',
+  'rule',
+  'spec-version',
+  'discovery-spec-version',
+  'config',
+  'policy',
+]);
+trackFlags(serveCommand, ['config', 'policy']);
+
 // Export the program for testing
 export { program };
 
@@ -401,6 +436,7 @@ export { program };
  * symlinks, Windows paths).
  */
 export async function run(argv: string[] = process.argv): Promise<void> {
+  supplied.length = 0;
   await program.parseAsync(argv);
 }
 
