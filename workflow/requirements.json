@@ -137,14 +137,14 @@
     "expected": "Export and import complete versioned catalogs while preserving extensions and order.",
     "reference": "workflow/tasks/portable-snapshots/README.md",
     "method": "Round-trip local and synthetic discovery inputs and reject partial listings.",
-    "status": "planned"
+    "status": "candidate"
   },
   {
     "id": "SPEC-08",
     "expected": "Verify snapshot identity including extensions independently of the policy digest.",
     "reference": "workflow/tasks/portable-snapshots/README.md",
     "method": "Check both fixed vectors, unsupported versions and unverified edits.",
-    "status": "planned"
+    "status": "candidate"
   },
   {
     "id": "SPEC-09",

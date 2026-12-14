@@ -7,6 +7,8 @@ contain breaking changes).
 
 ## Unreleased
 
+- Capture JSON, YAML and complete MCP listings as [portable snapshots](README.md#portable-snapshots). Version 1 includes raw extensions, limited provenance, an integrity hash and a packaged schema. Existing validator reports and policy digests are unchanged.
+
 ## 0.4.0
 
 See the [migration and rollback guide](docs/RELEASE-0.4.0.md). This release targets the same two MCP revisions as 0.3.0.

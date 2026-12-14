@@ -5,6 +5,11 @@
  * Command-line interface for validating MCP tool definitions.
  */
 
+import {
+  snapshotFromFile,
+  snapshotFromServer,
+  writeSnapshot,
+} from './snapshot/index.js';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Command, InvalidArgumentError, Option } from 'commander';
@@ -348,6 +353,51 @@ program
       process.exitCode = 2;
     }
   });
+
+program
+  .command('snapshot')
+  .description('Capture raw tools to a new portable JSON file')
+  .argument('[file]', 'JSON or YAML catalog')
+  .option('--server <source>', 'Trusted HTTP or stdio discovery source')
+  .option('--out <path>', 'New snapshot file')
+  .option('--spec-version <version>', 'Target MCP revision')
+  .option('--discovery-spec-version <version>', 'Discovery MCP revision')
+  .option('--timeout <ms>', 'Discovery timeout in milliseconds', parseTimeout)
+  .action(
+    async (
+      file: string | undefined,
+      options: {
+        server?: string;
+        out?: string;
+        specVersion?: MCPSpecVersion;
+        discoverySpecVersion?: MCPSpecVersion;
+        timeout?: number;
+      }
+    ) => {
+      try {
+        if (
+          !options.out ||
+          !!file === !!options.server ||
+          (!options.server &&
+            (options.discoverySpecVersion !== undefined ||
+              options.timeout !== undefined)) ||
+          Object.keys(program.opts()).some(
+            (key) => program.getOptionValueSource(key) === 'cli'
+          )
+        )
+          throw new Error();
+        const snapshot = file
+          ? await snapshotFromFile(file, options.specVersion)
+          : await snapshotFromServer(options.server!, options);
+        await writeSnapshot(options.out, snapshot);
+      } catch {
+        console.error(
+          'Snapshot export failed. Specify one valid source and a new --out path.'
+        );
+        process.exitCode = 2;
+      }
+    }
+  );
 
 // Add serve subcommand for HTTP service
 const serveCommand = program

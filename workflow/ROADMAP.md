@@ -26,7 +26,9 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 
 ## 0.5.0 · Portable snapshots and reproducible reports
 
-[Design and baseline](tasks/portable-snapshots/README.md) await approval. First preserve raw catalogs and verify snapshot integrity. Then validate offline across the CLI, library and HTTP service. Finally compare reports and verify the installed consumer. Keep model evaluation separate.
+- 5A · [Portable catalogs and integrity](tasks/portable-snapshots/README.md) approved for implementation. Candidate includes the snapshot schema, standalone library functions and CLI export.
+- 5B · Offline validation across CLI, library and HTTP remains planned.
+- 5C · Comparable reports and independent consumer verification remain planned.
 
 ## Later milestones
 

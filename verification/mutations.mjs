@@ -15,15 +15,17 @@ try {
     cpSync(f, join(temp, f), { recursive: true });
   const run = (target) => {
     if (target) {
-      const args = target.startsWith('exception')
-        ? ['verification/exception-guards.mjs', '--probe']
-        : target.startsWith('lock')
-          ? ['verification/lock-guards.mjs']
-          : target.startsWith('policy')
-            ? ['verification/policy-guards.mjs']
-            : target.includes('-')
-              ? ['verification/discovery.mjs', '--probe', target]
-              : ['verification/guard-probes.mjs'];
+      const args = target.startsWith('snapshot')
+        ? ['verification/snapshot.mjs', target]
+        : target.startsWith('exception')
+          ? ['verification/exception-guards.mjs', '--probe']
+          : target.startsWith('lock')
+            ? ['verification/lock-guards.mjs']
+            : target.startsWith('policy')
+              ? ['verification/policy-guards.mjs']
+              : target.includes('-')
+                ? ['verification/discovery.mjs', '--probe', target]
+                : ['verification/guard-probes.mjs'];
       const probe = spawnSync(process.execPath, args, {
         cwd: temp,
         encoding: 'utf8',
@@ -52,6 +54,42 @@ try {
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
   for (const [before, after, expected, guard] of [
+    [
+      'verify && data.contentHash !== contentHash',
+      'false',
+      'snapshotHash',
+      true,
+    ],
+    ['!names || names.has(name)', '!names', 'snapshotKeys', true],
+    ['size > MAX_BYTES', 'false', 'snapshotSize', true],
+    [
+      'depth > MAX_DEPTH || count > MAX_VALUES',
+      'count > MAX_VALUES',
+      'snapshotDepth',
+      true,
+    ],
+    [
+      'depth > MAX_DEPTH || count > MAX_VALUES',
+      'depth > MAX_DEPTH',
+      'snapshotCount',
+      true,
+    ],
+    ['maxItems: 1e4', 'maxItems: 10001', 'snapshotTools', true],
+    ['if (!shape(data)) invalid();', 'void 0;', 'snapshotSource', true],
+    ['Number.isSafeInteger(v)', 'true', 'snapshotNumber', true],
+    [
+      'const d = Object.getOwnPropertyDescriptor(v, key);',
+      'const d = {enumerable:true,value:v[key]};',
+      'snapshotGetter',
+      true,
+    ],
+    ['Object.hasOwn(record, key.value)', 'false', 'snapshotYaml', true],
+    [
+      'await link(temporary, path);',
+      'await writeFile(path, text);',
+      'snapshotOverwrite',
+      true,
+    ],
     ['fieldValue(tool, "source")', 'tool.source', 'exceptionAccessor', true],
     [
       'Object.getOwnPropertyDescriptor(tools, index)',
@@ -129,8 +167,8 @@ try {
     ],
     ['checkLayer(base, layer);', 'void 0;', 'lockFile', true],
     [
-      'z.literal(1, { error: "Expected policyVersion 1" })',
-      'z.union([z.literal(1), z.literal("1")])',
+      '.literal(1, { error: "Expected policyVersion 1" })',
+      '.custom(value => value === 1 || value === "1")',
       'policyString',
       true,
     ],

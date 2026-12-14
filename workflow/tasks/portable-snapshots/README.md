@@ -1,6 +1,6 @@
 # v0.5.0 · Portable tool catalogs and comparable reports
 
-December 13, 2026 · Design for owner review · Branch `portable-snapshots` · Base 395b990bb8c1eeb5b3ad1ebd130f31096464905f
+December 14, 2026 · Phase 5A candidate · Branch `portable-snapshots` · Base 395b990bb8c1eeb5b3ad1ebd130f31096464905f
 
 ## What the user can do
 
@@ -21,7 +21,7 @@ The [existing policy digest](../../../src/core/policy-decision.ts) deliberately 
 
 ## Phase 5A · Portable data first
 
-**SPEC-07 — Versioned interchange.** Publish a JSON Schema, TypeScript types and standalone import and export functions in the installed package. Offer explicit CLI export through `mcp-validate snapshot <file> --out <path>` or `mcp-validate snapshot --server <source> --out <path>`. Use existing discovery transports only. Export only complete listings. An offline consumer needs only JSON. Export the raw catalog before file normalization, preserving unknown tool fields and catalog extensions, order, duplicates and empty catalogs. Preserve JSON values, not formatting or YAML comments. Keep transport wrappers separate. The following is a proposed vector, not a valid v0.4.0 command input.
+**SPEC-07 — Versioned interchange.** Publish a JSON Schema, TypeScript types and standalone import and export functions in the installed package. Provide explicit CLI export through `mcp-validate snapshot <file> --out <path>` or `mcp-validate snapshot --server <source> --out <path>`. Use existing discovery transports only. Export only complete listings. An offline consumer needs only JSON. Export the raw catalog before file normalization, preserving unknown tool fields and catalog extensions, order, duplicates and empty catalogs. Preserve JSON values, not formatting or YAML comments. Keep transport wrappers separate. The following vector is fixed for v1.
 
 ```json
 {
@@ -43,7 +43,7 @@ The [existing policy digest](../../../src/core/policy-decision.ts) deliberately 
 
 **SPEC-08 — Detect changes.** Strict envelope with numeric version 1. Accept a supported validation revision, provenance kind file, library or discovery, and require discoverySpecVersion for discovery. Catalog must be an object with a tools array. Each entry must have a string name and non-null, non-array inputSchema object. Let the validator report semantic defects. Use the nested catalog to avoid accidental interpretation as a legacy manifest. Never fall back after a snapshot error.
 
-Compute lowercase SHA-256 over UTF-8 compact JSON using JavaScript JSON.stringify semantics. Reconstruct envelope keys in the displayed order, excluding contentHash. Put kind before discoverySpecVersion. Preserve enumeration order within the catalog, including schema properties. Changing only the example extension revision to 2 yields `27e6d44a411cc0c24dd056d80fb4ed6c6007dc4d68c4752cd9d920c7b9b1d673`. Reject ambiguous or lossy inputs including duplicate JSON keys before parsing, unsafe integers, non-finite numbers, cycles and getters. Document v1 as order-sensitive and test independent vectors. This detects accidental edits. A sender can recompute a hash, so it grants no trust.
+Compute lowercase SHA-256 over UTF-8 compact JSON using JavaScript JSON.stringify semantics. Reconstruct envelope keys in the displayed order, excluding contentHash. Put kind before discoverySpecVersion. Preserve enumeration order within the catalog, including schema properties. Changing only the example extension revision to 2 yields `27e6d44a411cc0c24dd056d80fb4ed6c6007dc4d68c4752cd9d920c7b9b1d673`. Reject ambiguous or lossy inputs including duplicate JSON keys before object construction, unsafe integers, non-finite numbers, cycles and getters. Document v1 as order-sensitive and test independent vectors. This detects accidental edits. A sender can recompute a hash, so it grants no trust.
 
 ## Phase 5B · Equivalent validation
 
@@ -73,4 +73,10 @@ Before each implementation PR run a clean two-worker check, assessment, package 
 
 Keep the original catalog and v0.4.0 policy alongside the snapshot. Stop producing snapshots before downgrading. Restore ordinary inputs and the matching reviewed validator and verify the old decision. Never strip an unsupported envelope or automatically remove a required lock. No persistent state or conversion service is required.
 
-Owner approval pending for the new public formats, explicit entry points and untrusted input boundaries. No runtime changes or release actions in this planning task. After approval start 5A with failing round-trip and integrity tests. Keep prompts, task replay, scoring of agent behavior, hosted storage and adapters out of scope.
+Owner authorized Phase 5A on December 14, 2026 at bef9571, including local input limits and explicit capture via the existing discovery transports. Approval excludes 5B, 5C, merge and publication. No change to policy authority or rule semantics. Stop using the new capture command and restore the original catalog for rollback.
+
+## Phase 5A verification
+
+All five original focused tests failed before implementation once the negative cases required a snapshot-specific error. Run `npm run check`, `npm run assess`, `npm run verify:discovery`, `node verification/legacy-live.mjs` and `node verification/mutations.mjs` sequentially. The [built controls](../../../verification/snapshot.mjs) check integrity, malformed inputs, CLI creation and overwrite refusal. [Synthetic peers](../../../verification/snapshot-live.mjs) send two pages with duplicate tool names and distinct extensions or repeat a cursor. Verify both HTTP and stdio on each revision.
+
+Use the [package example](../../../README.md#portable-snapshots) in a clean consumer. Recompute the pinned vectors independently. The legacy SDK provides decoded data. Snapshot capture retains tool fields before SDK schema projection while still checking the SDK contract. Transport envelopes and page metadata are excluded. No original wire bytes are promised. This phase has no HTTP import endpoint or validation action.

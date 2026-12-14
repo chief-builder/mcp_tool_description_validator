@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MCP Tool Description Validator snapshot v1",
+  "description": "Structural contract. Readers also verify resource limits, unique keys, numeric safety and the content hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshotVersion",
+    "specVersion",
+    "provenance",
+    "catalog",
+    "contentHash"
+  ],
+  "properties": {
+    "snapshotVersion": { "const": 1 },
+    "specVersion": { "$ref": "#/definitions/revision" },
+    "provenance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": { "kind": { "enum": ["file", "library"] } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "discoverySpecVersion"],
+          "properties": {
+            "kind": { "const": "discovery" },
+            "discoverySpecVersion": { "$ref": "#/definitions/revision" }
+          }
+        }
+      ]
+    },
+    "catalog": {
+      "type": "object",
+      "required": ["tools"],
+      "properties": {
+        "snapshotVersion": false,
+        "contentHash": false,
+        "source": false,
+        "operatorPolicy": false,
+        "exceptions": false,
+        "lock": false,
+        "config": false,
+        "tools": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "required": ["name", "inputSchema"],
+            "properties": {
+              "name": { "type": "string" },
+              "inputSchema": { "type": "object" },
+              "source": false
+            }
+          }
+        }
+      }
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "maxLength": 64
+    }
+  },
+  "definitions": { "revision": { "enum": ["2025-11-25", "2026-07-28"] } }
+}
