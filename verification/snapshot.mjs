@@ -48,6 +48,24 @@ function cli(...args) {
   return r;
 }
 try {
+  if (!target || target === 'snapshotPrecision')
+    checks.snapshotPrecision = rejects(() =>
+      parseSnapshot(
+        text.replace('"revision":1', '"revision":1.00000000000000001')
+      )
+    );
+  if (!target || target === 'snapshotOptions') {
+    let calls = 0;
+    const input = Object.defineProperty({}, 'provenance', {
+      enumerable: true,
+      get() {
+        calls++;
+        return { kind: 'file' };
+      },
+    });
+    checks.snapshotOptions =
+      rejects(() => createSnapshot({ tools: [] }, input)) && calls === 0;
+  }
   if (!target || target === 'snapshotHash')
     checks.snapshotHash = rejects(() =>
       parseSnapshot(text.replace('"revision":1', '"revision":2'))

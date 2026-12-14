@@ -7,6 +7,7 @@ import {
   parseSnapshot,
   serializeSnapshot,
   snapshotFromFile,
+  snapshotFromServer,
 } from '../../src/index.js';
 const echo = {
   name: 'echo',
@@ -165,5 +166,71 @@ it('keeps literal extension keys and rejects altered order, nested duplicate nam
     text.replace('"name":"a"', '"name":"b"'),
   ]) {
     expect(() => parseSnapshot(edit)).toThrow(/Invalid snapshot/);
+  }
+});
+it('preserves equivalent decimals and rejects lossy spellings before hashing', async () => {
+  const text = serializeSnapshot(createSnapshot(source));
+  for (const value of ['1.0', '1e0', '10e-1'])
+    expect(
+      parseSnapshot(text.replace('"revision":1', '"revision":' + value)).catalog
+    ).toEqual(source);
+  for (const value of [
+    '1.00000000000000001',
+    '1e-900',
+    '9007199254740992',
+    '-0',
+  ]) {
+    expect(() =>
+      parseSnapshot(text.replace('"revision":1', '"revision":' + value))
+    ).toThrow(/Invalid snapshot/);
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'number-'));
+  try {
+    const path = join(dir, 'sample.yaml');
+    writeFileSync(path, 'tools: []\nx-number: 1.00000000000000001\n');
+    await expect(snapshotFromFile(path)).rejects.toThrow(/Invalid snapshot/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+it('does not invoke options getters', () => {
+  const get = vi.fn(() => ({ kind: 'library' }));
+  expect(() =>
+    createSnapshot(
+      source,
+      Object.defineProperty({}, 'provenance', { get, enumerable: true })
+    )
+  ).toThrow(/Invalid snapshot/);
+  expect(get).not.toHaveBeenCalled();
+});
+
+it('validates discovery options before any request and captures only tools', async () => {
+  const fetch = vi.fn(async () =>
+    Response.json({
+      jsonrpc: '2.0',
+      id: 1,
+      result: {
+        resultType: 'complete',
+        ttlMs: 0,
+        cacheScope: 'public',
+        tools: [echo],
+      },
+    })
+  );
+  vi.stubGlobal('fetch', fetch);
+  try {
+    await expect(
+      snapshotFromServer('https://example.invalid', { timeout: 0 })
+    ).rejects.toThrow(/Invalid snapshot/);
+    expect(fetch).not.toHaveBeenCalled();
+    const snap = await snapshotFromServer('https://example.invalid');
+    expect(snap.catalog).toEqual(source);
+    expect(serializeSnapshot(snap)).not.toContain('example.invalid');
+    fetch.mockRejectedValueOnce(new Error('private'));
+    await expect(snapshotFromServer('https://example.invalid')).rejects.toThrow(
+      'Invalid snapshot discovery result'
+    );
+  } finally {
+    vi.unstubAllGlobals();
   }
 });

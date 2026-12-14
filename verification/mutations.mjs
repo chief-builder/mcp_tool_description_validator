@@ -55,6 +55,13 @@ try {
   const rows = [];
   for (const [before, after, expected, guard] of [
     [
+      'decimalKey(text) !== decimalKey(String(value))',
+      'false',
+      'snapshotPrecision',
+      true,
+    ],
+    ['} = plainOptions(options);', '} = options;', 'snapshotOptions', true],
+    [
       'verify && data.contentHash !== contentHash',
       'false',
       'snapshotHash',

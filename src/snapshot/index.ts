@@ -9,7 +9,14 @@ import {
   type MCPSpecVersion,
 } from '../core/spec-versions.js';
 import { captureTools } from '../parsers/mcp-client.js';
-import { checkBytes, copyJson, invalid, parseJson, parseYaml } from './data.js';
+import {
+  checkBytes,
+  copyJson,
+  plainOptions,
+  invalid,
+  parseJson,
+  parseYaml,
+} from './data.js';
 
 export type SnapshotProvenance =
   | { kind: 'file' | 'library' }
@@ -66,7 +73,7 @@ export function createSnapshot(
   const {
     specVersion = DEFAULT_MCP_SPEC_VERSION,
     provenance = { kind: 'library' },
-  } = options;
+  } = plainOptions(options);
   return checked(
     {
       snapshotVersion: 1,
@@ -142,7 +149,7 @@ export async function snapshotFromServer(
     specVersion = DEFAULT_MCP_SPEC_VERSION,
     discoverySpecVersion = specVersion,
     timeout,
-  } = options;
+  } = plainOptions(options);
   if (
     !MCP_SPEC_VERSIONS.includes(specVersion) ||
     !MCP_SPEC_VERSIONS.includes(discoverySpecVersion) ||
