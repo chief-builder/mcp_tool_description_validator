@@ -5,6 +5,9 @@
  * to retrieve tool definitions.
  */
 
+import { ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js';
+import { z } from 'zod';
+import { parseJson } from '../snapshot/data.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import {
   StdioClientTransport,
@@ -64,7 +67,10 @@ function paginationGuard() {
 }
 
 /** Read a response body as text, refusing bodies over MAX_RESPONSE_BYTES. */
-async function readBoundedText(response: Response): Promise<string> {
+async function readBoundedText(
+  response: Response,
+  strict = false
+): Promise<string> {
   const tooLarge = () =>
     new Error(`MCP server response exceeded ${MAX_RESPONSE_BYTES} bytes`);
   const declared = Number(response.headers.get('content-length'));
@@ -74,7 +80,7 @@ async function readBoundedText(response: Response): Promise<string> {
   }
   if (!response.body) return '';
   const reader = response.body.getReader();
-  const decoder = new TextDecoder();
+  const decoder = new TextDecoder('utf-8', { fatal: strict });
   let received = 0;
   let text = '';
   for (;;) {
@@ -338,7 +344,7 @@ function parseModernResponse(
 }
 
 /** Parse JSON-RPC messages from an SSE response and return the final response. */
-export function parseSseResponse(text: string): unknown {
+export function parseSseResponse(text: string, strict = false): unknown {
   const eventData = text
     .split(/\r?\n\r?\n/)
     .map((event) =>
@@ -358,9 +364,10 @@ export function parseSseResponse(text: string): unknown {
         value !== null &&
         ('result' in value || 'error' in value)
       ) {
-        return value;
+        return strict ? parseJson(eventData[index]) : value;
       }
-    } catch {
+    } catch (error) {
+      if (strict) throw error;
       // Ignore malformed notification data while looking for the final response.
     }
   }
@@ -392,9 +399,11 @@ function toServerToolDefinition(
   };
 }
 
+type PageCheck = (tools: Record<string, unknown>[]) => void;
 async function fetchModernToolsOverHttp(
   server: string,
-  timeout: number
+  timeout: number,
+  capture?: PageCheck
 ): Promise<ToolDefinition[]> {
   const tools: Record<string, unknown>[] = [];
   const checkPage = paginationGuard();
@@ -418,7 +427,7 @@ async function fetchModernToolsOverHttp(
       // Never replay the request (and its headers) to a redirect target.
       redirect: 'error',
     });
-    const body = await readBoundedText(response);
+    const body = await readBoundedText(response, !!capture);
     if (!response.ok) {
       let envelopeError: unknown;
       let parsedErrorBody: unknown;
@@ -459,8 +468,10 @@ async function fetchModernToolsOverHttp(
     }
     const contentType = response.headers.get('content-type') ?? '';
     const parsed = contentType.includes('text/event-stream')
-      ? parseSseResponse(body)
-      : JSON.parse(body);
+      ? parseSseResponse(body, !!capture)
+      : capture
+        ? parseJson(body)
+        : JSON.parse(body);
     const page = parseModernResponse(parsed, id);
     if (cacheScope !== undefined && page.cacheScope !== cacheScope) {
       throw new Error(
@@ -469,6 +480,7 @@ async function fetchModernToolsOverHttp(
     }
     cacheScope = page.cacheScope;
     checkPage(tools.length + page.tools.length, page.nextCursor);
+    capture?.(page.tools);
     tools.push(...page.tools);
     cursor = page.nextCursor;
     id++;
@@ -479,7 +491,8 @@ async function fetchModernToolsOverHttp(
 
 async function fetchModernToolsOverStdio(
   server: string,
-  timeout: number
+  timeout: number,
+  capture?: PageCheck
 ): Promise<ToolDefinition[]> {
   const parts = parseCommand(server);
   if (parts.length === 0) throw new Error(`Empty server command: "${server}"`);
@@ -511,7 +524,7 @@ async function fetchModernToolsOverStdio(
     const inspectLine = (line: string): void => {
       if (!line.trim()) return;
       try {
-        const parsed = JSON.parse(line);
+        const parsed = capture ? parseJson(line) : JSON.parse(line);
         if (parsed?.id !== requestId) return;
         const page = parseModernResponse(parsed, requestId);
         if (cacheScope !== undefined && page.cacheScope !== cacheScope) {
@@ -521,6 +534,7 @@ async function fetchModernToolsOverStdio(
         }
         cacheScope = page.cacheScope;
         checkPage(tools.length + page.tools.length, page.nextCursor);
+        capture?.(page.tools);
         tools.push(...page.tools);
         if (page.nextCursor !== undefined) {
           if (requestId >= MAX_DISCOVERY_PAGES) throw tooManyPagesError();
@@ -692,6 +706,15 @@ export async function getToolDefinitions(
   serverUrl: string,
   timeout: number = DEFAULT_DISCOVERY_TIMEOUT_MS
 ): Promise<ToolDefinition[]> {
+  return listLegacy(connection, serverUrl, timeout);
+}
+
+async function listLegacy(
+  connection: MCPConnection,
+  serverUrl: string,
+  timeout: number,
+  capture?: PageCheck
+): Promise<ToolDefinition[]> {
   const tools: Record<string, unknown>[] = [];
   const checkPage = paginationGuard();
   let cursor: string | undefined;
@@ -699,10 +722,23 @@ export async function getToolDefinitions(
 
   do {
     if (++pages > MAX_DISCOVERY_PAGES) throw tooManyPagesError();
-    const response = await connection.client.listTools(
-      cursor !== undefined ? { cursor } : undefined,
-      { timeout }
-    );
+    const params = cursor === undefined ? undefined : { cursor };
+    // listTools normalizes away extensions. Validate the same SDK contract
+    // but retain the unprojected JSON for explicit snapshot capture.
+    const response = capture
+      ? await connection.client.request(
+          { method: 'tools/list', params },
+          z.looseObject({
+            tools: z.array(z.unknown()),
+            nextCursor: z.string().optional(),
+          }),
+          { timeout }
+        )
+      : await connection.client.listTools(params, { timeout });
+    if (capture) {
+      ListToolsResultSchema.parse(response);
+      capture(response.tools as Record<string, unknown>[]);
+    }
     checkPage(tools.length + response.tools.length, response.nextCursor);
     tools.push(...(response.tools as Record<string, unknown>[]));
     cursor = response.nextCursor;
@@ -735,6 +771,14 @@ export async function disconnect(connection: MCPConnection): Promise<void> {
 export async function fetchToolsFromServer(
   config: ServerConfig
 ): Promise<ToolDefinition[]> {
+  return listServer(config);
+}
+
+export function captureTools(config: ServerConfig, capture: PageCheck) {
+  return listServer(config, capture);
+}
+
+async function listServer(config: ServerConfig, capture?: PageCheck) {
   const {
     server,
     timeout = DEFAULT_DISCOVERY_TIMEOUT_MS,
@@ -742,13 +786,13 @@ export async function fetchToolsFromServer(
   } = config;
   if (specVersion === MODERN_PROTOCOL_VERSION) {
     return isHttpServer(server)
-      ? fetchModernToolsOverHttp(server, timeout)
-      : fetchModernToolsOverStdio(server, timeout);
+      ? fetchModernToolsOverHttp(server, timeout, capture)
+      : fetchModernToolsOverStdio(server, timeout, capture);
   }
 
   const connection = await connectToServer(config);
   try {
-    return await getToolDefinitions(connection, config.server, timeout);
+    return await listLegacy(connection, config.server, timeout, capture);
   } finally {
     await disconnect(connection);
   }

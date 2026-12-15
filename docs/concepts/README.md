@@ -117,3 +117,23 @@ flowchart TD
     I --> J
     F -->|No errors| J
 ```
+
+## Portable snapshots (proposed)
+
+[Milestone plan](../../workflow/tasks/portable-snapshots/README.md) · Capture once and validate offline. An operator supplies policy separately.
+
+```mermaid
+flowchart TD
+    A["Local catalog"] --> C["Preserve raw fields and order"]
+    B["Complete discovery listing"] --> C
+    C --> D["Versioned snapshot and content hash"]
+    D --> E{"Supported shape, limits and matching hash?"}
+    E -->|No| F["Reject before evaluation"]
+    E -->|Yes| G{"Compatible with trusted settings?"}
+    H["Local operator policy"] --> G
+    G -->|No| F
+    G -->|Yes| I["Run static checks offline"]
+    I --> J["Portable report"]
+    J --> K["Compare inputs, findings and decisions"]
+    L["Earlier report"] --> K
+```

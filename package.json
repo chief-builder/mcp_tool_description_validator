@@ -9,17 +9,18 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./snapshot.schema.json": "./schemas/snapshot-v1.json"
   },
   "bin": {
     "mcp-validate": "./bin/mcp-validate.js"
   },
   "scripts": {
     "build": "tsup",
-    "verify:discovery": "node verification/discovery.mjs",
+    "verify:discovery": "node verification/discovery.mjs && node verification/snapshot-live.mjs",
     "verify:workflow": "node scripts/check-workflow.mjs",
     "assess": "npm run build && npm run verify:contracts",
-    "verify:contracts": "node verification/check-validator.mjs && node verification/rule-pairs.mjs && node verification/acceptance.mjs && node verification/traceable-rules.mjs && node verification/policy-version.mjs && node verification/policy-controls.mjs && node verification/exception-guards.mjs",
+    "verify:contracts": "node verification/check-validator.mjs && node verification/rule-pairs.mjs && node verification/acceptance.mjs && node verification/traceable-rules.mjs && node verification/policy-version.mjs && node verification/policy-controls.mjs && node verification/exception-guards.mjs && node verification/snapshot.mjs",
     "pretest": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -101,7 +102,8 @@
     "examples",
     "README.md",
     "CHANGELOG.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "schemas"
   ],
   "homepage": "https://chief-builder.github.io/mcp_tool_description_validator/",
   "repository": {

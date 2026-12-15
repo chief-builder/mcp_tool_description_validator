@@ -115,6 +115,32 @@ calls `tools/call` or `server/discover`.
 
 ## Usage
 
+### Portable snapshots
+
+Capture the original catalog for offline inspection. From a built checkout, run the following with a new output filename.
+
+```sh
+node bin/mcp-validate.js snapshot examples/polished-tools.json --out catalog.snapshot.json
+```
+
+To capture a complete listing, use `mcp-validate snapshot --server <trusted-source> --out catalog.snapshot.json`. Only use servers or local commands you trust. The stdio transport starts the supplied program. Put snapshot options after the subcommand. Set `--spec-version` for the validation target and optionally `--discovery-spec-version` for a different discovery revision. Each defaults to the modern revision unless the target is specified, in which case discovery defaults to the target. Capture runs independently of ordinary validation settings. A failed or incomplete capture creates no destination. The output directory must support hard links. Existing destinations are never replaced.
+
+```ts
+import { createSnapshot, parseSnapshot, serializeSnapshot } from 'mcp-tool-description-validator';
+
+const snapshot = createSnapshot({
+  tools: [{name: 'echo', inputSchema: {type: 'object'}, 'x-team': 'demo'}]
+});
+const checked = parseSnapshot(serializeSnapshot(snapshot));
+console.log(checked.catalog.tools[0]['x-team']);
+```
+
+Use `snapshotFromFile(path)` for a raw JSON or YAML catalog and `snapshotFromServer(source)` for explicit live discovery. Supply raw data to `createSnapshot`, before adding validator source wrappers. The [JSON Schema](schemas/snapshot-v1.json) is available at the package subpath `/snapshot.schema.json`. It checks structure. The library also checks limits and the content hash. Parsing does not run rules or contact a server. Offline validation and report comparison are planned separately.
+
+- Version 1 preserves unknown tool fields and catalog extensions. A single tool or array is wrapped in a tools object. Use string keys and plain JSON data. Duplicate JSON members, non-finite numbers, unsafe integers, decimals that lose precision on reserialization, accessors and YAML aliases are rejected on local input. YAML comments and formatting are discarded. SDK discovery starts from decoded tool pages, so original wire spelling and duplicate keys already consumed by a transport cannot be recovered.
+- Catalog keys `source`, `config`, `operatorPolicy`, `lock`, `exceptions`, `snapshotVersion`, `contentHash` and tool-level `source` are reserved. Transport endpoints, commands and host settings are excluded from provenance. **Review snapshots before sharing.** Raw descriptions, schemas and extensions may contain private information.
+- Limits are 8 MiB of UTF-8 input and serialized output, 10,000 tools, 64 container levels and 500,000 values including the envelope. Snapshot JSON uses the compact JavaScript serialization of snapshotVersion, specVersion, provenance and catalog, in that order. Discovery provenance uses kind then discoverySpecVersion. SHA-256 covers these bytes without a trailing newline. Catalog enumeration order matters. The hash detects drift and cannot authenticate the sender. It is independent of the v0.4 policy digest.
+
 ### CLI
 
 ```bash

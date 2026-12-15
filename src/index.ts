@@ -110,3 +110,14 @@ export {
 // ============================================================================
 
 export type { Rule, RuleContext } from './rules/types.js';
+
+export {
+  createSnapshot,
+  parseSnapshot,
+  serializeSnapshot,
+  snapshotFromFile,
+  snapshotFromServer,
+  type CatalogSnapshot,
+  type SnapshotCatalog,
+  type SnapshotProvenance,
+} from './snapshot/index.js';
