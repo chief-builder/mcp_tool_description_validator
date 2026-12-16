@@ -2,14 +2,19 @@
   "kind": "review",
   "author": "Codex Phase 5C implementation",
   "verifier": "Independent read-only agent /root/reports_review",
-  "revision": "225ea5bb980a72e55be13e2ff04bb2816f5f72e0",
+  "revision": "feae2d6dcb48edd98b06cd57622e2919dbc4a832",
   "approval": "Owner directed Phase 5C on December 15, 2026 following the portable snapshots plan. Covers offline reports and comparison. No merge, release or admission change authorized.",
   "protocol": false,
   "security": true,
   "concept": true,
   "verdict": "pass",
-  "method": "Independent read-only challenge of 72b55f9 against 2a0d2f6 included 12 cases across both revisions, both profiles and three catalog shapes. Reviewer identified the privacy probe failure. Rechecked ce5769e including probe isolation and whitespace checks, then 225ea5b after naming changes. The author performed the clean package and mutation rehearsals separately.",
+  "method": "Independent read-only challenge of 72b55f9 against 2a0d2f6 included 12 cases across both revisions, both profiles and three catalog shapes. Reviewer identified the privacy probe failure. Rechecked ce5769e including probe isolation and whitespace checks, then 225ea5b after naming changes and feae2d6 after the two test fixture changes. The author performed the clean package and mutation rehearsals separately.",
   "findings": [
+    {
+      "finding": "CodeQL flagged first-occurrence replacements in two deliberate duplicate-key test inputs on PR 35.",
+      "answer": "Constructed the duplicate members explicitly using a prefix and the original object contents. Retained both negative tests, with no alert suppression or change to production behavior.",
+      "status": "resolved"
+    },
     {
       "finding": "The second mutation run stopped after new schema constants caused the bundler to rename older counter and summary variables.",
       "answer": "Scoped the new constant names to the report schema, confirmed all 61 old mutation sites and ran the clean checks again.",
