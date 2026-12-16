@@ -163,7 +163,9 @@ export function getMaturityLevel(score: number): MaturityLevel {
  * Starts at 100 and deducts points per issue severity.
  * Floor is 0.
  */
-function calculateToolScore(issues: ValidationIssue[]): number {
+function calculateToolScore(
+  issues: Pick<ValidationIssue, 'severity'>[]
+): number {
   let score = 100;
 
   for (const issue of issues) {
@@ -178,7 +180,9 @@ function calculateToolScore(issues: ValidationIssue[]): number {
  * Uses per-tool averaged scoring for fair comparison across servers.
  */
 export function aggregateResults(
-  results: ToolRuleResults[]
+  results: Array<{
+    issues: Pick<ValidationIssue, 'severity' | 'category' | 'provenance'>[];
+  }>
 ): ValidationSummary {
   const issuesByCategory: Record<IssueCategory, number> = {
     schema: 0,

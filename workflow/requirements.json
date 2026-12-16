@@ -163,8 +163,8 @@
   {
     "id": "POLICY-14",
     "expected": "Expose comparable report data while preserving measured validity and separate admission decisions.",
-    "reference": "workflow/tasks/portable-snapshots/README.md",
+    "reference": "workflow/tasks/comparable-reports/README.md",
     "method": "Compare relocated reports and isolated input, policy, expiry and finding changes.",
-    "status": "planned"
+    "status": "candidate"
   }
 ]

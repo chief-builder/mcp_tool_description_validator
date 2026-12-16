@@ -7,6 +7,8 @@ contain breaking changes).
 
 ## Unreleased
 
+- Generate opt-in v1 [comparable reports](README.md#comparable-reports) and compare them offline. Separate input and settings changes from findings and admission outcomes.
+
 - Validate portable snapshots offline with `--snapshot`, `validateSnapshot` or `POST /validate-snapshot`. All three check integrity and target compatibility before applying rules and current operator policy.
 
 - Capture JSON, YAML and complete MCP listings as [portable snapshots](README.md#portable-snapshots). Version 1 includes raw extensions, limited provenance, an integrity hash and a packaged schema. Existing validator reports and policy digests are unchanged.

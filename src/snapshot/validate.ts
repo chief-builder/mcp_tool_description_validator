@@ -78,6 +78,8 @@ export function prepareSnapshot(
         }) as ToolDefinition
     );
     return {
+      snapshot,
+      ruleSettings: locked?.rules ?? config.rules ?? {},
       config,
       run: () =>
         validate(tools, { discoverConfig: false, config, operatorPolicy }),
