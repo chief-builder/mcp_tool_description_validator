@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { MCP_SPEC_VERSIONS } from '../core/spec-versions.js';
 
-const count = z.int().nonnegative();
+const reportCount = z.int().nonnegative();
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const rule = z.string().regex(/^[A-Z]{2,8}-[0-9]{3}$/);
 const revision = z.enum(MCP_SPEC_VERSIONS);
@@ -15,7 +15,7 @@ const category = z.enum([
   'best-practice',
 ]);
 const finding = z.strictObject({
-  toolIndex: count,
+  toolIndex: reportCount,
   rule,
   fingerprint: hash,
   category,
@@ -25,27 +25,27 @@ const finding = z.strictObject({
   incomplete: z.boolean(),
   executionFailed: z.boolean(),
 });
-const summary = z.strictObject({
-  totalTools: count.max(10000),
-  validTools: count,
+const reportSummary = z.strictObject({
+  totalTools: reportCount.max(10000),
+  validTools: reportCount,
   issuesByCategory: z.strictObject({
-    schema: count,
-    security: count,
-    'llm-compatibility': count,
-    naming: count,
-    'best-practice': count,
+    schema: reportCount,
+    security: reportCount,
+    'llm-compatibility': reportCount,
+    naming: reportCount,
+    'best-practice': reportCount,
   }),
   issuesBySeverity: z.strictObject({
-    error: count,
-    warning: count,
-    suggestion: count,
+    error: reportCount,
+    warning: reportCount,
+    suggestion: reportCount,
   }),
   issuesByProvenance: z.strictObject({
-    specification: count,
-    governance: count,
-    heuristic: count,
+    specification: reportCount,
+    governance: reportCount,
+    heuristic: reportCount,
   }),
-  maturityScore: count.max(100).nullable(),
+  maturityScore: reportCount.max(100).nullable(),
   maturityLevel: z
     .enum(['immature', 'moderate', 'mature', 'exemplary'])
     .nullable(),
@@ -80,17 +80,17 @@ export const reportSchema = z.strictObject({
       .min(1),
   }),
   findings: z.array(finding),
-  summary,
+  summary: reportSummary,
   valid: z.boolean(),
   specificationStatus: z.enum(['pass', 'fail', 'incomplete']),
   skippedSpecificationRules: z.array(rule),
   decision: z
     .strictObject({
       allowed: z.boolean(),
-      blockingErrors: count,
+      blockingErrors: reportCount,
       applied: z.array(
         z.strictObject({
-          issueIndex: count,
+          issueIndex: reportCount,
           expiresAt: z
             .string()
             .regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/),
