@@ -62,7 +62,7 @@ export function plainOptions<T extends object>(input: T): T {
 
 // JSON.parse keeps the last occurrence. Check decoded member names first,
 // including escaped equivalents. Native parsing still checks the grammar.
-export function parseJson(text: string): unknown {
+export function parseJson(text: string, valueLimit = MAX_VALUES): unknown {
   if (typeof text !== 'string') invalid();
   checkBytes(Buffer.byteLength(text));
   const stack: Set<string>[] = [];
@@ -113,6 +113,7 @@ export function parseJson(text: string): unknown {
       checkNumber(part, Number(part));
     }
     checkLimits(stack.length, ++count);
+    if (count > valueLimit) invalid();
   }
   try {
     return JSON.parse(text);

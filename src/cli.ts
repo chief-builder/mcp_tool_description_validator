@@ -6,10 +6,14 @@
  */
 
 import {
+  readBounded,
   snapshotFromFile,
   snapshotFromServer,
   writeSnapshot,
 } from './snapshot/index.js';
+import { prepareSnapshot, type SnapshotConfig } from './snapshot/validate.js';
+import { parseJson, parseYaml } from './snapshot/data.js';
+import { extname } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Command, InvalidArgumentError, Option } from 'commander';
@@ -17,6 +21,10 @@ import chalk from 'chalk';
 import { validateFile, validateServer } from './core/validator.js';
 import {
   resolveConfig,
+  loadConfigLayer,
+  getDefaultConfig,
+  mergeConfig,
+  validateRequestConfig,
   readOperatorPolicy,
   type OperatorPolicy,
   type ConfigOverrides,
@@ -64,7 +72,10 @@ function checkLockedFlags() {
     }
     if (
       seen.has(key) &&
-      (field === 'policy' || field === 'config' || seen.get(key) !== setting)
+      (field === 'snapshot' ||
+        field === 'policy' ||
+        field === 'config' ||
+        seen.get(key) !== setting)
     )
       throw new Error('Policy conflict in ' + field);
     seen.set(key, setting);
@@ -169,6 +180,7 @@ export function parseTimeout(value: string): number {
  */
 export interface CLIOptions {
   server?: string;
+  snapshot?: string;
   format: 'human' | 'json' | 'sarif';
   config?: string;
   policy?: string;
@@ -192,10 +204,22 @@ async function runValidation(
   file: string | undefined,
   options: CLIOptions
 ): Promise<void> {
+  const offline = options.snapshot !== undefined;
+  if (
+    offline &&
+    (file !== undefined ||
+      options.server !== undefined ||
+      !options.snapshot ||
+      options.llm ||
+      options.llmProvider !== undefined ||
+      options.discoverySpecVersion !== undefined ||
+      options.timeout !== undefined)
+  )
+    throw new Error('Invalid snapshot options');
   if (file && options.server)
     throw new Error('Provide either a file or --server, never both');
   // Must have either file or --server
-  if (!file && !options.server) {
+  if (!offline && !file && !options.server) {
     console.error(
       chalk.red('Error:'),
       'Must provide a file path or --server option'
@@ -234,8 +258,30 @@ async function runValidation(
   }
 
   // Resolve effective config (explicit path or discovery + overrides)
-  if (options.policy !== undefined) checkLockedFlags();
+  if (offline || options.policy !== undefined) checkLockedFlags();
   const operatorPolicy = await readOperatorPolicy(options.policy);
+  if (options.snapshot !== undefined) {
+    let base: SnapshotConfig | undefined;
+    if (options.config !== undefined) {
+      const ext = extname(options.config).toLowerCase();
+      if (!['.json', '.yaml', '.yml'].includes(ext))
+        throw new Error('Invalid snapshot configuration');
+      const text = await readBounded(options.config);
+      base = validateRequestConfig(
+        ext === '.json' ? parseJson(text) : parseYaml(text)
+      );
+    }
+    const job = prepareSnapshot(
+      await readBounded(options.snapshot),
+      { config: overrides, operatorPolicy },
+      base
+    );
+    return printResult(
+      await job.run(),
+      { ...getDefaultConfig().output, ...job.config.output },
+      options
+    );
+  }
   const { config } = await resolveConfig(options.config, overrides, {
     operatorPolicy,
   });
@@ -259,8 +305,16 @@ async function runValidation(
         timeout: options.timeout,
       });
 
+  printResult(result, config.output, options);
+}
+
+function printResult(
+  result: Awaited<ReturnType<typeof validateFile>>,
+  settings: OutputConfig,
+  options: CLIOptions
+) {
   // Format output
-  const effectiveFormat = config.output.format;
+  const effectiveFormat = settings.format;
   let output: string;
   switch (effectiveFormat) {
     case 'json':
@@ -271,8 +325,8 @@ async function runValidation(
       break;
     default:
       output = formatHumanOutput(result, {
-        color: config.output.color,
-        verbose: config.output.verbose,
+        color: settings.color,
+        verbose: settings.verbose,
         quiet: options.quiet,
       });
   }
@@ -296,6 +350,7 @@ program
   // Options after `serve` belong to serve (e.g. `serve -c file`).
   .enablePositionalOptions()
   .argument('[file]', 'Tool definition file to validate (JSON or YAML)')
+  .option('--snapshot <file>', 'Verify and validate a snapshot offline')
   .option('-s, --server <url>', 'Validate tools from a live MCP server')
   .addOption(
     new Option('-f, --format <format>', 'Output format')
@@ -346,6 +401,11 @@ program
     try {
       await runValidation(file, options);
     } catch (error) {
+      if (options.snapshot !== undefined) {
+        console.error('Invalid snapshot input, options or policy conflict');
+        process.exitCode = 2;
+        return;
+      }
       console.error(
         chalk.red('Error:'),
         error instanceof Error ? error.message : error
@@ -423,6 +483,7 @@ const serveCommand = program
       // Resolve and validate the server's config once, at startup, so a bad
       // config fails fast instead of on every request.
       let config: ValidatorConfig;
+      let snapshotConfig: SnapshotConfig = {};
       let operatorPolicy: OperatorPolicy | undefined;
       try {
         const parent = program.opts<CLIOptions>();
@@ -440,9 +501,24 @@ const serveCommand = program
             Object.keys(parent.rule).length)
         )
           throw new Error('Use serve --config for locked server settings');
-        ({ config } = await resolveConfig(options.config, undefined, {
-          operatorPolicy,
-        }));
+        if (parent.snapshot !== undefined)
+          throw new Error('Cannot combine --snapshot and serve');
+        if (options.config !== undefined && !operatorPolicy) {
+          const { layer } = await loadConfigLayer(options.config);
+          config = mergeConfig(layer ?? {});
+          if (layer) {
+            const { llm: _model, ...ordinary } = layer;
+            snapshotConfig = ordinary;
+          }
+        } else {
+          ({ config } = await resolveConfig(options.config, undefined, {
+            operatorPolicy,
+          }));
+          if (operatorPolicy) {
+            const { llm: _model, ...ordinary } = config;
+            snapshotConfig = ordinary;
+          }
+        }
       } catch (error) {
         console.error(
           chalk.red('Error:'),
@@ -454,6 +530,7 @@ const serveCommand = program
       const server = startServer({
         port,
         host: options.host,
+        snapshotConfig,
         config,
         operatorPolicy,
       });
@@ -468,6 +545,7 @@ const serveCommand = program
   );
 
 trackFlags(program, [
+  'snapshot',
   'profile',
   'rule',
   'spec-version',
@@ -487,6 +565,18 @@ export { program };
  */
 export async function run(argv: string[] = process.argv): Promise<void> {
   supplied.length = 0;
+  // Commander otherwise uses exit 1 for syntax errors, which means a
+  // completed but blocked evaluation in snapshot CI.
+  if (
+    argv
+      .slice(2)
+      .some((arg) => arg === '--snapshot' || arg.startsWith('--snapshot='))
+  ) {
+    program.configureOutput({
+      writeErr: () => console.error('Invalid snapshot command'),
+    });
+    program.exitOverride((error) => process.exit(error.exitCode === 0 ? 0 : 2));
+  }
   await program.parseAsync(argv);
 }
 

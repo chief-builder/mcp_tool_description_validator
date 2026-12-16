@@ -15,17 +15,19 @@ try {
     cpSync(f, join(temp, f), { recursive: true });
   const run = (target) => {
     if (target) {
-      const args = target.startsWith('snapshot')
-        ? ['verification/snapshot.mjs', target]
-        : target.startsWith('exception')
-          ? ['verification/exception-guards.mjs', '--probe']
-          : target.startsWith('lock')
-            ? ['verification/lock-guards.mjs']
-            : target.startsWith('policy')
-              ? ['verification/policy-guards.mjs']
-              : target.includes('-')
-                ? ['verification/discovery.mjs', '--probe', target]
-                : ['verification/guard-probes.mjs'];
+      const args = target.startsWith('offline')
+        ? ['verification/offline-guards.mjs', target]
+        : target.startsWith('snapshot')
+          ? ['verification/snapshot.mjs', target]
+          : target.startsWith('exception')
+            ? ['verification/exception-guards.mjs', '--probe']
+            : target.startsWith('lock')
+              ? ['verification/lock-guards.mjs']
+              : target.startsWith('policy')
+                ? ['verification/policy-guards.mjs']
+                : target.includes('-')
+                  ? ['verification/discovery.mjs', '--probe', target]
+                  : ['verification/guard-probes.mjs'];
       const probe = spawnSync(process.execPath, args, {
         cwd: temp,
         encoding: 'utf8',
@@ -54,6 +56,49 @@ try {
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
   for (const [before, after, expected, guard] of [
+    [': verifySnapshot(input);', ': input;', 'offlineObject', true],
+    ['layer.specVersion !== target', 'false', 'offlineTarget', true],
+    [
+      'Object.keys(body).some((key) => key !== "snapshot" && key !== "config")',
+      'false',
+      'offlineAuthority',
+      true,
+    ],
+    [
+      'validateRequestConfig(copyJson(supplied.config))',
+      'copyJson(supplied.config)',
+      'offlineConfig',
+      true,
+    ],
+    ['size > limit', 'size > limit + 1', 'offlineBytes', true],
+    [
+      'checkLimits(stack.length, ++count)',
+      'checkLimits(stack.length - 1, ++count)',
+      'offlineDepth',
+      true,
+    ],
+    ['parseJson(text, 5e4)', 'parseJson(text, 50001)', 'offlineCount', true],
+    [
+      'catalog.tools.length > Math.min(maxTools, DEFAULT_MAX_TOOLS)',
+      'catalog.tools.length > Math.min(maxTools, DEFAULT_MAX_TOOLS) + 1',
+      'offlineTools',
+      true,
+    ],
+    ['media !== "application/json"', 'false', 'offlineMedia', true],
+    [
+      'location: "catalog/tools/" + index',
+      'location: process.cwd()',
+      'offlineSource',
+      true,
+    ],
+    [
+      'discoverConfig: false, config, operatorPolicy',
+      'discoverConfig: true, config, operatorPolicy',
+      'offlineAmbient',
+      true,
+    ],
+    ['if (locked) checkLayer(locked, config);', 'void 0;', 'offlineLock', true],
+
     [
       'decimalKey(text) !== decimalKey(String(value))',
       'false',

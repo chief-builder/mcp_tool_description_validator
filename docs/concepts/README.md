@@ -120,7 +120,7 @@ flowchart TD
 
 ## Portable snapshots (proposed)
 
-[Milestone plan](../../workflow/tasks/portable-snapshots/README.md) · Capture once and validate offline. An operator supplies policy separately.
+[Milestone plan](../../workflow/tasks/portable-snapshots/README.md) · Capture once and validate offline. The [offline import contract](../../workflow/tasks/offline-validation/README.md) covers evaluation and admission. Dashed steps remain planned.
 
 ```mermaid
 flowchart TD
@@ -133,7 +133,10 @@ flowchart TD
     H["Local operator policy"] --> G
     G -->|No| F
     G -->|Yes| I["Run static checks offline"]
-    I --> J["Portable report"]
-    J --> K["Compare inputs, findings and decisions"]
-    L["Earlier report"] --> K
+    I --> M["Findings and raw validity"]
+    M --> N["Admission decision"]
+    O["Host time and trusted exceptions"] --> N
+    N -.-> J["Portable report"]
+    J -.-> K["Compare inputs, findings and decisions"]
+    L["Earlier report"] -.-> K
 ```

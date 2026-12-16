@@ -94,7 +94,7 @@ flowchart LR
 | `src/core/` | Configuration loading and validation, rule loading, rule execution, scoring |
 | `src/rules/` | One file per rule, grouped by category, plus shared bounded schema traversal |
 | `src/reporters/` | Pure functions that render a result as human text, JSON, or SARIF |
-| `src/service/` | Hono HTTP service (`/health`, `/validate`) |
+| `src/service/` | Hono HTTP service (`/health`, `/validate`, `/validate-snapshot`) |
 | `src/llm/` | Optional AI SDK analysis (Anthropic, OpenAI, Ollama) |
 | `src/cli.ts` | Commander CLI |
 
@@ -135,11 +135,35 @@ const checked = parseSnapshot(serializeSnapshot(snapshot));
 console.log(checked.catalog.tools[0]['x-team']);
 ```
 
-Use `snapshotFromFile(path)` for a raw JSON or YAML catalog and `snapshotFromServer(source)` for explicit live discovery. Supply raw data to `createSnapshot`, before adding validator source wrappers. The [JSON Schema](schemas/snapshot-v1.json) is available at the package subpath `/snapshot.schema.json`. It checks structure. The library also checks limits and the content hash. Parsing does not run rules or contact a server. Offline validation and report comparison are planned separately.
+Use `snapshotFromFile(path)` for a raw JSON or YAML catalog and `snapshotFromServer(source)` for explicit live discovery. Supply raw data to `createSnapshot`, before adding validator source wrappers. The [JSON Schema](schemas/snapshot-v1.json) is available at the package subpath `/snapshot.schema.json`. It checks structure. The library also checks limits and the content hash. Parsing does not run rules or contact a server.
 
 - Version 1 preserves unknown tool fields and catalog extensions. A single tool or array is wrapped in a tools object. Use string keys and plain JSON data. Duplicate JSON members, non-finite numbers, unsafe integers, decimals that lose precision on reserialization, accessors and YAML aliases are rejected on local input. YAML comments and formatting are discarded. SDK discovery starts from decoded tool pages, so original wire spelling and duplicate keys already consumed by a transport cannot be recovered.
 - Catalog keys `source`, `config`, `operatorPolicy`, `lock`, `exceptions`, `snapshotVersion`, `contentHash` and tool-level `source` are reserved. Transport endpoints, commands and host settings are excluded from provenance. **Review snapshots before sharing.** Raw descriptions, schemas and extensions may contain private information.
 - Limits are 8 MiB of UTF-8 input and serialized output, 10,000 tools, 64 container levels and 500,000 values including the envelope. Snapshot JSON uses the compact JavaScript serialization of snapshotVersion, specVersion, provenance and catalog, in that order. Discovery provenance uses kind then discoverySpecVersion. SHA-256 covers these bytes without a trailing newline. Catalog enumeration order matters. The hash detects drift and cannot authenticate the sender. It is independent of the v0.4 policy digest.
+
+#### Validate offline
+
+Take the file produced above to a machine with the validator installed. The original server and any credentials can stay behind.
+
+```sh
+node bin/mcp-validate.js --snapshot catalog.snapshot.json --format json --ci
+```
+
+```js
+import { readFile } from 'node:fs/promises';
+import { validateSnapshot } from 'mcp-tool-description-validator';
+
+const text = await readFile('catalog.snapshot.json', 'utf8');
+const result = await validateSnapshot(text, { config: { profile: 'governance' } });
+console.log(result.metadata.mcpSpecVersion, result.valid);
+```
+
+The library takes JSON text or a parsed snapshot. Prefer text at an untrusted boundary so duplicate keys and lossy numbers can still be detected. For HTTP, send `application/json` to `POST /validate-snapshot` with the complete snapshot **object** under `snapshot` and optionally ordinary settings under `config`. For example, use `JSON.stringify({ snapshot: checked, config: { profile: 'governance' } })` with the checked object above. The [HTTP limits](#http-service) cover the whole request, including the wrapper. A completed evaluation returns 200 even if blocked. Invalid inputs and conflicts return 400, excess bytes 413 and unsupported media 415.
+
+- All three verify the snapshot again, then run static checks for its embedded target. Explicit targets and the effective operator lock must agree. Discovery provenance is descriptive only. Imports never fetch tools, invoke a server command or call a model.
+- Use `--config` with an explicit JSON or YAML file for ordinary offline settings. CLI imports skip ambient configuration. Do not combine `--snapshot` with positional input, server, discovery, timeout or model flags. In CI, 0 means allowed, 1 means blocked and 2 means invalid input or execution failure.
+- The service uses explicit `serve --config` settings for snapshots and ignores auto-discovered settings on that route. A programmatic host can pass `snapshotConfig` to supply the explicit settings separately from its resolved `config`. Model settings are excluded. Only the trusted operator can supply a lock via `--policy` or the library or service startup option `operatorPolicy`. A lock without a target uses the modern revision. Exceptions use the host clock at validation time.
+- Results include the original tool data and relative locations such as `catalog/tools/0`. Review both inputs and results for sensitive content before sharing. Versioned comparison reports remain planned.
 
 ### CLI
 
@@ -183,6 +207,7 @@ mcp-validate serve --port 8080
 | Option | Description |
 |---|---|
 | `[file]` | Tool definition file (JSON or YAML): single tool, array, `{ tools: [...] }`, or manifest |
+| `--snapshot <file>` | Validate an integrity-checked snapshot offline |
 | `-s, --server <url>` | Validate a live MCP server (HTTP URL or stdio command; quoted args supported) |
 | `-f, --format <format>` | Output format: `human` (default), `json`, `sarif` |
 | `-c, --config <path>` | Explicit ordinary configuration. Discovery is skipped when locked. |
@@ -240,6 +265,7 @@ Until a package is published, install from a built local clone:
 `mcp-validate serve` exposes:
 
 - `GET /health` returns `{ "status": "healthy", "version": "…" }`
+- `POST /validate-snapshot` accepts a [verified snapshot request](#validate-offline) and returns the full validation result.
 - `POST /validate` takes `{ "tools": [...], "config": { ... } }` and returns a
   full validation result
 

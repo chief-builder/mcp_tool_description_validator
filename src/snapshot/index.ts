@@ -85,6 +85,10 @@ export function createSnapshot(
     false
   );
 }
+export function verifySnapshot(input: unknown): CatalogSnapshot {
+  return checked(input, true);
+}
+
 export function parseSnapshot(text: string): CatalogSnapshot {
   return checked(parseJson(text), true);
 }
@@ -92,7 +96,7 @@ export function serializeSnapshot(snapshot: CatalogSnapshot): string {
   return JSON.stringify(checked(snapshot, true));
 }
 
-async function readBounded(path: string) {
+export async function readBounded(path: string) {
   const handle = await open(path, 'r');
   try {
     const stat = await handle.stat();
