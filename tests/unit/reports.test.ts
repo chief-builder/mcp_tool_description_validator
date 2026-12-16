@@ -47,7 +47,7 @@ it('refuses untrusted reports with bad versions, duplicate keys or totals', asyn
     { ...r, reportVersion: 2 },
     { ...r, valid: !r.valid },
     { ...r, findings: [] },
-    JSON.stringify(r).replace('{', '{"reportVersion":1,'),
+    '{"reportVersion":1,' + JSON.stringify(r).slice(1),
   ])
     expect(() => parseReport(input)).toThrow(/Invalid report/);
 });

@@ -87,7 +87,7 @@ if (process.argv[3] === 'reportPrivacy') {
     reportVersion: rejects({ ...expired, reportVersion: 2 }),
     reportStrict: rejects({ ...expired, reason: 'PRIVATE' }),
     reportKeys: rejects(
-      JSON.stringify(expired).replace('{', '{"reportVersion":1,')
+      '{"reportVersion":1,' + JSON.stringify(expired).slice(1)
     ),
     reportRules: rejects(duplicate),
     reportSkipped: rejects({
