@@ -2,13 +2,19 @@
  * HTTP Service Module
  *
  * Hono-based HTTP server providing REST API endpoints for MCP tool validation.
- * Exposes POST /validate and GET /health endpoints.
+ * Exposes POST /validate, POST /validate-snapshot and GET /health.
  *
  * The service is meant for local or trusted-network use (it has no
  * authentication). Request bodies are untrusted: they are size-limited,
  * must be JSON, and may only override rule and reporting settings.
  */
 
+import {
+  prepareSnapshot,
+  SnapshotInputError,
+  type SnapshotConfig,
+} from '../snapshot/validate.js';
+import { parseJson } from '../snapshot/data.js';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { serve, type ServerType } from '@hono/node-server';
@@ -75,6 +81,8 @@ export interface CreateAppOptions {
    * defaults are used; the working directory is never searched per request.
    */
   config?: ValidatorConfig;
+  /** Explicit snapshot defaults. The CLI uses this to exclude ambient config. */
+  snapshotConfig?: SnapshotConfig;
   /** Maximum request body size in bytes. */
   maxBodyBytes?: number;
   /** Maximum number of tool definitions per request. */
@@ -106,10 +114,35 @@ function mergeRequestConfig(
   };
 }
 
+// Bound the actual stream even when the declared byte count is smaller.
+async function snapshotBody(request: Request, limit: number) {
+  if (Number(request.headers.get('content-length')) > limit) return null;
+  const reader = request.body?.getReader();
+  if (!reader) throw new SnapshotInputError();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let size = 0,
+    text = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel();
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    return text + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 /**
  * Create and configure the Hono application.
  *
- * @returns Configured Hono application with /health and /validate
+ * @returns Configured Hono application for validation and health checks
  */
 export function createApp(options: CreateAppOptions = {}) {
   const operatorPolicy =
@@ -149,6 +182,61 @@ export function createApp(options: CreateAppOptions = {}) {
       status: 'healthy',
       version: VERSION,
     });
+  });
+
+  // Only trusted host settings enter the base layer. Never forward a model.
+  const { llm: _ignored, ...hostSettings }: ConfigOverrides =
+    options.snapshotConfig ?? base ?? {};
+  // Preserve legacy startup checks when only the ordinary host is configured.
+  const snapshotBase =
+    options.snapshotConfig === undefined
+      ? undefined
+      : validateRequestConfig(hostSettings);
+  if (locked && snapshotBase) checkLayer(locked, snapshotBase);
+  app.post('/validate-snapshot', async (c) => {
+    const media = c.req
+      .header('content-type')
+      ?.split(';')[0]
+      .trim()
+      .toLowerCase();
+    if (media !== 'application/json')
+      return c.json({ error: 'Expected application/json' }, 415);
+    let job: ReturnType<typeof prepareSnapshot>;
+    try {
+      const text = await snapshotBody(
+        c.req.raw,
+        Math.min(maxBodyBytes, DEFAULT_MAX_BODY_BYTES)
+      );
+      if (text === null)
+        return c.json({ error: 'Snapshot request too large' }, 413);
+      const body = parseJson(text, 50_000);
+      if (
+        !isPlainObject(body) ||
+        !Object.hasOwn(body, 'snapshot') ||
+        !isPlainObject(body.snapshot) ||
+        Object.keys(body).some((key) => key !== 'snapshot' && key !== 'config')
+      )
+        throw new SnapshotInputError();
+      const catalog = body.snapshot.catalog;
+      if (
+        isPlainObject(catalog) &&
+        Array.isArray(catalog.tools) &&
+        catalog.tools.length > Math.min(maxTools, DEFAULT_MAX_TOOLS)
+      )
+        throw new SnapshotInputError();
+      job = prepareSnapshot(
+        body.snapshot,
+        { config: body.config as SnapshotConfig | undefined, operatorPolicy },
+        snapshotBase ?? validateRequestConfig(hostSettings)
+      );
+    } catch {
+      return c.json({ error: 'Invalid snapshot or configuration' }, 400);
+    }
+    try {
+      return c.json(await job.run());
+    } catch {
+      return c.json({ error: 'Snapshot validation failed' }, 500);
+    }
   });
 
   // Validation endpoint

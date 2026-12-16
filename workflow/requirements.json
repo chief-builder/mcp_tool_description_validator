@@ -149,16 +149,16 @@
   {
     "id": "SPEC-09",
     "expected": "Evaluate accepted snapshots offline with equivalent CLI, library and HTTP outcomes.",
-    "reference": "workflow/tasks/portable-snapshots/README.md",
+    "reference": "workflow/tasks/offline-validation/README.md",
     "method": "Replay the 16 baseline cases and malformed controls across interfaces.",
-    "status": "planned"
+    "status": "candidate"
   },
   {
     "id": "POLICY-13",
     "expected": "Keep operator authority separate and exclude transport and host secrets from portable metadata.",
-    "reference": "workflow/tasks/portable-snapshots/README.md",
+    "reference": "workflow/tasks/offline-validation/README.md",
     "method": "Check conflicting settings, synthetic sentinels, request limits and side-effect counters.",
-    "status": "planned"
+    "status": "candidate"
   },
   {
     "id": "POLICY-14",

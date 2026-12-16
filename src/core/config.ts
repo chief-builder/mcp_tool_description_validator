@@ -387,6 +387,12 @@ export interface LoadConfigResult {
 export async function loadConfig(
   configPath?: string
 ): Promise<LoadConfigResult> {
+  const { layer, filepath } = await loadConfigLayer(configPath);
+  return { config: layer ? mergeConfig(layer) : getDefaultConfig(), filepath };
+}
+
+// Keep explicitly supplied settings distinct from defaults for offline imports.
+export async function loadConfigLayer(configPath?: string) {
   const explorer = createExplorer();
 
   const result = configPath
@@ -396,14 +402,14 @@ export async function loadConfig(
   if (result && !result.isEmpty) {
     const userConfig = validateUserConfig(result.config, result.filepath);
     return {
-      config: mergeConfig(userConfig),
+      layer: userConfig,
       filepath: result.filepath,
     };
   }
 
   // No config file found, use defaults
   return {
-    config: getDefaultConfig(),
+    layer: undefined,
     filepath: null,
   };
 }

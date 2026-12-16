@@ -121,3 +121,9 @@ export {
   type SnapshotCatalog,
   type SnapshotProvenance,
 } from './snapshot/index.js';
+
+export {
+  validateSnapshot,
+  type ValidateSnapshotOptions,
+  type SnapshotConfig,
+} from './snapshot/validate.js';

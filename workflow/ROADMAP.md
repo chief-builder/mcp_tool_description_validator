@@ -26,8 +26,8 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 
 ## 0.5.0 · Portable snapshots and reproducible reports
 
-- 5A · [Portable catalogs and integrity](tasks/portable-snapshots/README.md) approved for implementation. Candidate includes the snapshot schema, standalone library functions and CLI export.
-- 5B · Offline validation across CLI, library and HTTP remains planned.
+- 5A · [Portable catalogs and integrity](tasks/portable-snapshots/README.md) merged in [#33](https://github.com/chief-builder/mcp_tool_description_validator/pull/33) at bccb088. Post-merge checks passed.
+- 5B · [Offline validation](tasks/offline-validation/README.md) across CLI, library and HTTP is a review candidate for SPEC-09 and POLICY-13.
 - 5C · Comparable reports and independent consumer verification remain planned.
 
 ## Later milestones
