@@ -7,6 +7,10 @@ contain breaking changes).
 
 ## Unreleased
 
+## 0.5.0
+
+See the [installation, migration and rollback guide](docs/RELEASE-0.5.0.md).
+
 - Generate opt-in v1 [comparable reports](README.md#comparable-reports) and compare them offline. Separate input and settings changes from findings and admission outcomes.
 
 - Validate portable snapshots offline with `--snapshot`, `validateSnapshot` or `POST /validate-snapshot`. All three check integrity and target compatibility before applying rules and current operator policy.

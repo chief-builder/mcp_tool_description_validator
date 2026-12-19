@@ -33,6 +33,8 @@ how often an agent will choose the right tool.
 - [Quickstart](#quickstart)
 - [How it works](#how-it-works)
 - [Usage](#usage)
+- [Portable snapshots](#portable-snapshots)
+- [Comparable reports](#comparable-reports)
 - [Configuration](#configuration)
 - [Validation rules](#validation-rules)
 - [Maturity scoring](#maturity-scoring)
@@ -48,7 +50,7 @@ how often an agent will choose the right tool.
 Requires [Node.js](https://nodejs.org) 22.18 or later (`.nvmrc` pins 24, the
 current LTS).
 
-The package is **not published to npm**; install from source. (The npm name
+Install from the [GitHub release archives](https://github.com/chief-builder/mcp_tool_description_validator/releases) using the [install and verification guide](docs/RELEASE-0.5.0.md#install-and-verify), or build from source. The package is **not published to npm**. (The npm name
 `mcp-tool-validator` belongs to an unrelated project, so do not
 `npm install` it.)
 
@@ -531,10 +533,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and
 
 ## Project status and limitations
 
-Version 0.4.0 is pre-1.0. See the [migration guide](docs/RELEASE-0.4.0.md) and
+Version 0.5.0 is pre-1.0. See the [migration guide](docs/RELEASE-0.5.0.md) and
 [change history](CHANGELOG.md).
 
-- Not published to npm; install from source.
+- Install from a GitHub release archive or build from source.
 - Supports MCP revisions 2025-11-25 and 2026-07-28.
 - Live discovery only lists tools, and only without authentication. Servers
   whose `tools/list` requires credentials must be validated from an exported
