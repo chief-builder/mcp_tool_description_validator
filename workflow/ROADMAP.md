@@ -28,7 +28,8 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 
 - 5A · [Portable catalogs and integrity](tasks/portable-snapshots/README.md) merged in [#33](https://github.com/chief-builder/mcp_tool_description_validator/pull/33) at bccb088. Post-merge checks passed.
 - 5B · [Offline validation](tasks/offline-validation/README.md) merged in [#34](https://github.com/chief-builder/mcp_tool_description_validator/pull/34) at 2a0d2f6. Post-merge checks passed.
-- 5C · [Comparable reports and independent consumer verification](tasks/comparable-reports/README.md) are a review candidate for POLICY-14.
+- 5C · [Comparable reports and independent consumer verification](tasks/comparable-reports/README.md) merged in [#35](https://github.com/chief-builder/mcp_tool_description_validator/pull/35) at be20197. Post-merge checks passed.
+- Release · [Preparation and verification](releases/0.5.0/prepare-v050/notes.md) cover the package, upgrade, rollback and GitHub assets.
 
 ## Later milestones
 

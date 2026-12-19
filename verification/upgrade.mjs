@@ -21,8 +21,11 @@ try {
   const dirs = process.argv.slice(2);
   assert.equal(dirs.length, 2, 'Supply baseline and candidate directories');
   const prior = json(join(dirs[0], 'package.json')).version;
-  assert.ok(['0.2.0', '0.3.0'].includes(prior), 'Unsupported upgrade baseline');
-  assert.equal(json(join(dirs[1], 'package.json')).version, '0.4.0');
+  assert.ok(
+    ['0.2.0', '0.3.0', '0.4.0'].includes(prior),
+    'Unsupported upgrade baseline'
+  );
+  assert.equal(json(join(dirs[1], 'package.json')).version, '0.5.0');
   // Reinstall the previous binary with ordinary inputs to rehearse rollback.
   for (const [i, dir] of [...dirs, dirs[0]].entries()) {
     const source = resolve(dir);
@@ -130,7 +133,23 @@ try {
     assert.equal(result.http, 200);
     assert.equal(result.count, 2);
     assert.equal(cli.summary.maturityScore, result.score);
-    if (i === 1) {
+    if (version === '0.5.0') {
+      const snapshot = 'tools.snapshot.json';
+      run(process.execPath, [
+        entry,
+        'snapshot',
+        'tools.json',
+        '--out',
+        snapshot,
+      ]);
+      const report = JSON.parse(
+        run(process.execPath, [entry, '--snapshot', snapshot, '--report'])
+      );
+      assert.equal(report.settings.validatorVersion, version);
+      assert.deepEqual(report.summary, cli.summary);
+      rmSync(join(work, snapshot));
+    }
+    if (i === 1 || version === '0.4.0') {
       writeFileSync(
         join(work, 'operator.json'),
         JSON.stringify({ policyVersion: 1, lock: true })
