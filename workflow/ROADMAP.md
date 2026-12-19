@@ -29,11 +29,18 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 - 5A · [Portable catalogs and integrity](tasks/portable-snapshots/README.md) merged in [#33](https://github.com/chief-builder/mcp_tool_description_validator/pull/33) at bccb088. Post-merge checks passed.
 - 5B · [Offline validation](tasks/offline-validation/README.md) merged in [#34](https://github.com/chief-builder/mcp_tool_description_validator/pull/34) at 2a0d2f6. Post-merge checks passed.
 - 5C · [Comparable reports and independent consumer verification](tasks/comparable-reports/README.md) merged in [#35](https://github.com/chief-builder/mcp_tool_description_validator/pull/35) at be20197. Post-merge checks passed.
-- Release · [Preparation and verification](releases/0.5.0/prepare-v050/notes.md) cover the package, upgrade, rollback and GitHub assets.
+- Release · [v0.5.0](https://github.com/chief-builder/mcp_tool_description_validator/releases/tag/v0.5.0) published on GitHub December 19, 2026 at 3b467f7. [Release verification](releases/0.5.0/prepare-v050/verification.json) and [migration guide](../docs/RELEASE-0.5.0.md).
+
+## 0.6.0 · Offline task replay and deterministic graders
+
+[Proposed scope and acceptance cases](tasks/offline-replay/README.md) · Planning started December 19, 2026. Approval pending.
+
+- 6A · Versioned tasks, recorded actions and an isolated order simulator.
+- 6B · Independent checks for choices, arguments, extra calls, duplicate writes, state and unsupported claims.
+- 6C · Standalone CLI and library, examples, package verification and a scenario added through data alone.
 
 ## Later milestones
 
-- 0.6 — offline task replay and deterministic graders.
 - 0.7 — controlled model pilot, subject to protocol and budget approval.
 - 0.8 — optional adapters driven by demonstrated demand.
 - 0.9 — supported platform matrix, performance and release hardening.

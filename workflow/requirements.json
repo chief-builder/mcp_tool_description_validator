@@ -166,5 +166,26 @@
     "reference": "workflow/tasks/comparable-reports/README.md",
     "method": "Compare relocated reports and isolated input, policy, expiry and finding changes.",
     "status": "candidate"
+  },
+  {
+    "id": "EVAL-02",
+    "expected": "Replay recorded actions against fresh local state without invoking external tools.",
+    "reference": "workflow/tasks/offline-replay/README.md",
+    "method": "Check reset, identity mismatch, boundary limits, forged results and zero external calls.",
+    "status": "planned"
+  },
+  {
+    "id": "EVAL-03",
+    "expected": "Grade action history, final state and claim support independently.",
+    "reference": "workflow/tasks/offline-replay/README.md",
+    "method": "Use paired controls for ambiguity, unnecessary calls, repeated writes and unsupported claims.",
+    "status": "planned"
+  },
+  {
+    "id": "EVAL-04",
+    "expected": "Replay the same scenario through the installed CLI and library using data alone.",
+    "reference": "workflow/tasks/offline-replay/README.md",
+    "method": "Compare outputs, exit codes and independent expected grades in a clean consumer.",
+    "status": "planned"
   }
 ]

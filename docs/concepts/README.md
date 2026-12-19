@@ -144,3 +144,23 @@ flowchart TD
     P --> Q
     Q --> R["Show measured changes and decision changes separately"]
 ```
+
+## Offline task replay (proposed)
+
+[Phase 6 design](../../workflow/tasks/offline-replay/README.md) · Reconstruct effects from recorded attempts. A claimed result is checked against the simulated run.
+
+```mermaid
+flowchart TD
+    A["Trusted task and catalog"] --> C{"Input versions and identities match?"}
+    B["Recorded actions and final claim"] --> C
+    C -->|No| D["Invalid input, no grade"]
+    C -->|Yes| E["Reset synthetic orders"]
+    E --> F["Simulate attempts in recorded order"]
+    F --> G["Step outcomes and final state"]
+    G --> H["Grade actions, effects and claim separately"]
+    I["Independent expected outcomes"] --> H
+    B -->|Final claim| H
+    H --> J["Simulated grade with reasons"]
+```
+
+Two cancellation attempts can produce the intended final state. The duplicate attempt still fails its own check. No real tool is called.
