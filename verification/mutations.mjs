@@ -15,19 +15,21 @@ try {
     cpSync(f, join(temp, f), { recursive: true });
   const run = (target) => {
     if (target) {
-      const args = target.startsWith('offline')
-        ? ['verification/offline-guards.mjs', target]
-        : target.startsWith('snapshot')
-          ? ['verification/snapshot.mjs', target]
-          : target.startsWith('exception')
-            ? ['verification/exception-guards.mjs', '--probe']
-            : target.startsWith('lock')
-              ? ['verification/lock-guards.mjs']
-              : target.startsWith('policy')
-                ? ['verification/policy-guards.mjs']
-                : target.includes('-')
-                  ? ['verification/discovery.mjs', '--probe', target]
-                  : ['verification/guard-probes.mjs'];
+      const args = target.startsWith('report')
+        ? ['verification/reports.mjs', '.', target]
+        : target.startsWith('offline')
+          ? ['verification/offline-guards.mjs', target]
+          : target.startsWith('snapshot')
+            ? ['verification/snapshot.mjs', target]
+            : target.startsWith('exception')
+              ? ['verification/exception-guards.mjs', '--probe']
+              : target.startsWith('lock')
+                ? ['verification/lock-guards.mjs']
+                : target.startsWith('policy')
+                  ? ['verification/policy-guards.mjs']
+                  : target.includes('-')
+                    ? ['verification/discovery.mjs', '--probe', target]
+                    : ['verification/guard-probes.mjs'];
       const probe = spawnSync(process.execPath, args, {
         cwd: temp,
         encoding: 'utf8',
@@ -56,6 +58,65 @@ try {
   if (run().length) throw new Error('Clean control failed');
   const rows = [];
   for (const [before, after, expected, guard] of [
+    [
+      'reportSchema.parse(data)',
+      'reportSchema.parse({...data,reportVersion:1})',
+      'reportVersion',
+      true,
+    ],
+    [
+      'reportSchema.parse(data)',
+      'reportSchema.parse(Object.fromEntries(Object.entries(data).filter(([key])=>key!=="reason")))',
+      'reportStrict',
+      true,
+    ],
+    [
+      '? parseJson(input) : copyJson(input)',
+      '? JSON.parse(input) : copyJson(input)',
+      'reportKeys',
+      true,
+    ],
+    ['rules.size === r.settings.rules.length', 'true', 'reportRules', true],
+    [
+      'same(disabled, r.skippedSpecificationRules)',
+      'true',
+      'reportSkipped',
+      true,
+    ],
+    ['same(aggregateResults(groups), r.summary)', 'true', 'reportCounts', true],
+    ['r.valid === (errors === 0)', 'true', 'reportValid', true],
+    [
+      'r.specificationStatus === (violation',
+      'true || r.specificationStatus === (violation',
+      'reportStatus',
+      true,
+    ],
+    ['allowed === (blockingErrors === 0)', 'true', 'reportGate', true],
+    [
+      'f?.severity === "error" && !f.incomplete',
+      'true && !f.incomplete',
+      'reportReference',
+      true,
+    ],
+    [
+      '!input.length && !settings.length',
+      '!settings.length',
+      'reportInput',
+      true,
+    ],
+    [
+      '!findings.length && !outcomesChanged.length',
+      '!findings.length',
+      'reportExpiry',
+      true,
+    ],
+
+    [
+      'checkConsistency(report);',
+      'checkConsistency(report);report.reason="PRIVATE-REASON";',
+      'reportPrivacy',
+      true,
+    ],
     [': verifySnapshot(input);', ': input;', 'offlineObject', true],
     ['layer.specVersion !== target', 'false', 'offlineTarget', true],
     [

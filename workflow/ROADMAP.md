@@ -27,8 +27,8 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 ## 0.5.0 · Portable snapshots and reproducible reports
 
 - 5A · [Portable catalogs and integrity](tasks/portable-snapshots/README.md) merged in [#33](https://github.com/chief-builder/mcp_tool_description_validator/pull/33) at bccb088. Post-merge checks passed.
-- 5B · [Offline validation](tasks/offline-validation/README.md) across CLI, library and HTTP is a review candidate for SPEC-09 and POLICY-13.
-- 5C · Comparable reports and independent consumer verification remain planned.
+- 5B · [Offline validation](tasks/offline-validation/README.md) merged in [#34](https://github.com/chief-builder/mcp_tool_description_validator/pull/34) at 2a0d2f6. Post-merge checks passed.
+- 5C · [Comparable reports and independent consumer verification](tasks/comparable-reports/README.md) are a review candidate for POLICY-14.
 
 ## Later milestones
 

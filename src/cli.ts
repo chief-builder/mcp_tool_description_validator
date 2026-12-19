@@ -11,6 +11,7 @@ import {
   snapshotFromServer,
   writeSnapshot,
 } from './snapshot/index.js';
+import { reportFor, compareReports } from './snapshot/report.js';
 import { prepareSnapshot, type SnapshotConfig } from './snapshot/validate.js';
 import { parseJson, parseYaml } from './snapshot/data.js';
 import { extname } from 'node:path';
@@ -181,6 +182,7 @@ export function parseTimeout(value: string): number {
 export interface CLIOptions {
   server?: string;
   snapshot?: string;
+  report?: boolean;
   format: 'human' | 'json' | 'sarif';
   config?: string;
   policy?: string;
@@ -205,6 +207,11 @@ async function runValidation(
   options: CLIOptions
 ): Promise<void> {
   const offline = options.snapshot !== undefined;
+  if (
+    options.report &&
+    (!offline || program.getOptionValueSource('format') === 'cli')
+  )
+    throw new Error('Use --report with --snapshot and without --format');
   if (
     offline &&
     (file !== undefined ||
@@ -276,6 +283,13 @@ async function runValidation(
       { config: overrides, operatorPolicy },
       base
     );
+    if (options.report) {
+      const report = await reportFor(job);
+      console.log(JSON.stringify(report));
+      if (options.ci && !(report.decision?.allowed ?? report.valid))
+        process.exitCode = 1;
+      return;
+    }
     return printResult(
       await job.run(),
       { ...getDefaultConfig().output, ...job.config.output },
@@ -350,6 +364,7 @@ program
   // Options after `serve` belong to serve (e.g. `serve -c file`).
   .enablePositionalOptions()
   .argument('[file]', 'Tool definition file to validate (JSON or YAML)')
+  .option('--report', 'Emit a portable JSON report for --snapshot')
   .option('--snapshot <file>', 'Verify and validate a snapshot offline')
   .option('-s, --server <url>', 'Validate tools from a live MCP server')
   .addOption(
@@ -410,6 +425,32 @@ program
         chalk.red('Error:'),
         error instanceof Error ? error.message : error
       );
+      process.exitCode = 2;
+    }
+  });
+
+program
+  .command('compare')
+  .configureOutput({
+    writeErr: () => console.error('Invalid report comparison'),
+  })
+  .exitOverride((error) => process.exit(error.exitCode === 0 ? 0 : 2))
+  .description('Compare two portable reports offline')
+  .argument('<before>')
+  .argument('<after>')
+  .action(async (before: string, after: string) => {
+    try {
+      if (
+        Object.keys(program.opts()).some(
+          (key) => program.getOptionValueSource(key) === 'cli'
+        )
+      )
+        throw new Error();
+      const left = await readBounded(before);
+      const right = await readBounded(after);
+      console.log(JSON.stringify(compareReports(left, right)));
+    } catch {
+      console.error('Invalid report input or comparison options');
       process.exitCode = 2;
     }
   });
@@ -501,7 +542,7 @@ const serveCommand = program
             Object.keys(parent.rule).length)
         )
           throw new Error('Use serve --config for locked server settings');
-        if (parent.snapshot !== undefined)
+        if (parent.snapshot !== undefined || parent.report)
           throw new Error('Cannot combine --snapshot and serve');
         if (options.config !== undefined && !operatorPolicy) {
           const { layer } = await loadConfigLayer(options.config);
@@ -568,12 +609,19 @@ export async function run(argv: string[] = process.argv): Promise<void> {
   // Commander otherwise uses exit 1 for syntax errors, which means a
   // completed but blocked evaluation in snapshot CI.
   if (
+    argv[2] === 'compare' ||
+    argv.includes('--report') ||
     argv
       .slice(2)
       .some((arg) => arg === '--snapshot' || arg.startsWith('--snapshot='))
   ) {
     program.configureOutput({
-      writeErr: () => console.error('Invalid snapshot command'),
+      writeErr: () =>
+        console.error(
+          argv[2] === 'compare'
+            ? 'Invalid report comparison'
+            : 'Invalid snapshot command'
+        ),
     });
     program.exitOverride((error) => process.exit(error.exitCode === 0 ? 0 : 2));
   }

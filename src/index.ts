@@ -127,3 +127,9 @@ export {
   type ValidateSnapshotOptions,
   type SnapshotConfig,
 } from './snapshot/validate.js';
+export {
+  createReport,
+  parseReport,
+  compareReports,
+} from './snapshot/report.js';
+export type { PortableReport } from './snapshot/report-schema.js';

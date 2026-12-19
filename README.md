@@ -163,7 +163,36 @@ The library takes JSON text or a parsed snapshot. Prefer text at an untrusted bo
 - All three verify the snapshot again, then run static checks for its embedded target. Explicit targets and the effective operator lock must agree. Discovery provenance is descriptive only. Imports never fetch tools, invoke a server command or call a model.
 - Use `--config` with an explicit JSON or YAML file for ordinary offline settings. CLI imports skip ambient configuration. Do not combine `--snapshot` with positional input, server, discovery, timeout or model flags. In CI, 0 means allowed, 1 means blocked and 2 means invalid input or execution failure.
 - The service uses explicit `serve --config` settings for snapshots and ignores auto-discovered settings on that route. A programmatic host can pass `snapshotConfig` to supply the explicit settings separately from its resolved `config`. Model settings are excluded. Only the trusted operator can supply a lock via `--policy` or the library or service startup option `operatorPolicy`. A lock without a target uses the modern revision. Exceptions use the host clock at validation time.
-- Results include the original tool data and relative locations such as `catalog/tools/0`. Review both inputs and results for sensitive content before sharing. Versioned comparison reports remain planned.
+- Results include the original tool data and relative locations such as `catalog/tools/0`. Review both inputs and results for sensitive content before sharing.
+
+### Comparable reports
+
+To see whether a policy change altered findings, evaluate the same snapshot twice. From a built checkout, run these commands with fresh output paths. Shell redirection replaces existing files.
+
+```sh
+node bin/mcp-validate.js --snapshot catalog.snapshot.json --report > before.json
+node bin/mcp-validate.js --snapshot catalog.snapshot.json --report --rule SCH-005=warning > after.json
+node bin/mcp-validate.js compare before.json after.json
+```
+
+Expect `comparable: false` and a `rules.SCH-005` entry in `settingsDiff`. A clean catalog can have unchanged findings even though the rule changed. To see a finding change, capture a tool whose input schema declares type string. The original specification violation remains visible even after the effective severity changes.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { createReport, compareReports } from 'mcp-tool-description-validator';
+
+const snapshotText = await readFile('catalog.snapshot.json', 'utf8');
+const current = await createReport(snapshotText);
+const previous = await readFile('before.json', 'utf8');
+const diff = compareReports(previous, current);
+console.log(diff.comparable, diff.equal, diff.outcomes);
+```
+
+- Use `--report` with `--snapshot` and omit `--format`. Existing `--ci` decisions still apply to validation. Comparison exits 0 for any completed diff and 2 for invalid input. It never changes admission or reuses a waiver. The library accepts the same trusted options as `validateSnapshot`.
+- Report v1 includes the snapshot hash, SHA-256 of the compact catalog alone, provenance, validator version, target, profile and applicable rules in registry order. True means the rule's normal behavior under the profile, false means disabled, and a severity overrides it. A null decision means unlocked. An applied exception refers to a zero-based finding index and records expiry. Revalidate to observe current admission.
+- Read `inputDiff` and `settingsDiff` first. Comparable means those fields match. A change to an extension alone changes catalog identity. A provenance change alone leaves the catalog hash intact. Differences in findings and outcomes are still shown when inputs differ. Equality covers these observations only. Match findings by zero-based tool index, rule ID, SHA-256 of the compact JSON pair of path (or null) and message, and occurrence within that group. Wording changes appear as removal and addition. The comparison ignores unrelated finding order. Duplicate tool positions remain distinct.
+- Use `parseReport` on original JSON text for duplicate-key checks. The [schema](schemas/report-v1.json) is exported as `/report.schema.json`. The reader also checks limits, references and accounting. The same 8 MiB, depth, value and tool ceilings apply as for snapshots. A large findings list may exceed the report limit even for a valid snapshot. Ordinary validation remains available.
+- Reports omit tool names, raw definitions, messages, source paths, timing, credentials, exception IDs and reasons. Hashes can reveal guesses or link runs. Treat reports as potentially sensitive, unauthenticated observations. Review them before sharing.
 
 ### CLI
 
@@ -207,6 +236,7 @@ mcp-validate serve --port 8080
 | Option | Description |
 |---|---|
 | `[file]` | Tool definition file (JSON or YAML): single tool, array, `{ tools: [...] }`, or manifest |
+| `--report` | Emit a [portable JSON report](#comparable-reports) for a snapshot |
 | `--snapshot <file>` | Validate an integrity-checked snapshot offline |
 | `-s, --server <url>` | Validate a live MCP server (HTTP URL or stdio command; quoted args supported) |
 | `-f, --format <format>` | Output format: `human` (default), `json`, `sarif` |

@@ -120,7 +120,7 @@ flowchart TD
 
 ## Portable snapshots (proposed)
 
-[Milestone plan](../../workflow/tasks/portable-snapshots/README.md) · Capture once and validate offline. The [offline import contract](../../workflow/tasks/offline-validation/README.md) covers evaluation and admission. Dashed steps remain planned.
+[Milestone plan](../../workflow/tasks/portable-snapshots/README.md) · Capture once and validate offline. The [offline import contract](../../workflow/tasks/offline-validation/README.md) covers evaluation and admission. The [report contract](../../README.md#comparable-reports) keeps comparison independent of admission.
 
 ```mermaid
 flowchart TD
@@ -136,7 +136,11 @@ flowchart TD
     I --> M["Findings and raw validity"]
     M --> N["Admission decision"]
     O["Host time and trusted exceptions"] --> N
-    N -.-> J["Portable report"]
-    J -.-> K["Compare inputs, findings and decisions"]
-    L["Earlier report"] -.-> K
+    N --> J["Optional report v1"]
+    J --> K{"Matching input and settings?"}
+    L["Checked earlier report"] --> K
+    K -->|No| P["Identify changed inputs or settings first"]
+    K -->|Yes| Q["Compare findings by tool position"]
+    P --> Q
+    Q --> R["Show measured changes and decision changes separately"]
 ```
