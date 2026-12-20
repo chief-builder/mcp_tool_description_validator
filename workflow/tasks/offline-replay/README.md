@@ -1,8 +1,8 @@
 # v0.6.0 · Offline task replay and deterministic grading
 
-December 19, 2026 · Proposed design · Branch `offline-replay` from v0.5.0 at 3b467f74993e8c59cae73e8282f021d8b84e3337
+December 20, 2026 · Phase 6A candidate · Branch `offline-replay` from v0.5.0 at 3b467f74993e8c59cae73e8282f021d8b84e3337
 
-The owner requested a v0.6.0 start. The scope and interface decisions below await approval. This proposal covers EVAL-01 through EVAL-04. It does not change the validator, public API, CLI or admission decisions.
+The owner approved 6A following design commit 3f1c12c. Grading and public interfaces await separate decisions. This proposal covers EVAL-01 through EVAL-04. It does not change the validator, public API, CLI or admission decisions.
 
 ## The decision
 
@@ -28,9 +28,20 @@ Both repeated reports compared equal to their own controls. Across descriptions,
 - Accept an ordinary local JSON catalog or an explicitly selected, verified v1 snapshot. Use the same ordered tool definitions for either. Reject ambiguous duplicate tool names for execution. Keep existing snapshot interchange unchanged. Bind each recording to the task revision and catalog identity. A mismatch is invalid input. To study a wording change, explicitly prepare a second matching recording with identical actions and label it a simulation.
 - Start with three local operations, get_order, list_customer_orders and cancel_order. Use exact opaque IDs, including a case where an order ID and a customer ID share the same text. Derive results from fresh in-memory state. Only the three named operations are simulated. A new scenario can supply different catalog wording and initial data, but cannot register executable behavior. A second cancellation records a second attempt but cannot change an already cancelled order. Replay never executes tools or contacts discovery, a provider, the network, or a subprocess. No user-defined handlers.
 - A well-formed attempt with an unknown or absent operation, bad argument or nonexistent order is recorded as a failed step without state change. A broken envelope, incompatible version, missing task binding or malformed reference state fails before replay. Never treat an empty trace as evidence of success. A valid clarification has a final response and zero calls. Use a structured status answer, cancellation claim, refusal or clarification, with exact fields checked against task-specific expectations.
-- Propose the current bounded data reader for each local JSON input (8 MiB, 64 container levels, 500,000 values). Cap a trace at 100 attempted calls, a catalog at 10,000 tools and initial state at 10,000 orders. Test at and just over each limit. Cap serialized output at 8 MiB, reject oversized output without emitting a partial grade and omit raw prompts, IDs and arguments from default diagnostics. Allow only ordinals and reason codes in the default step summary. No new HTTP route, shell execution, arbitrary file references or external schema loading.
+- Use the current bounded data reader for each local JSON input (8 MiB, 64 container levels, 500,000 values). Cap a trace at 100 attempted calls, a catalog at 10,000 tools and initial state at 10,000 orders. Test at and just over each limit. Cap serialized output at 8 MiB, reject oversized output without emitting a partial grade and omit raw prompts, IDs and arguments from default diagnostics. Allow only ordinals and reason codes in the default step summary. No new HTTP route, shell execution, arbitrary file references or external schema loading.
 
 Prove identical event order, state and outcomes across repeated runs, reversed case order, independent input copies and both catalog forms. Test that a trace cannot inject simulated results or set its own grade. Count network, child-process and model calls and require zero. Keep expected grades outside the simulator.
+
+### Reproduce the internal 6A contract
+
+From a checkout with npm ci, run `npx --no-install vitest run tests/unit/replay.test.ts --maxWorkers=2` and `node --import tsx verification/replay-mutations.mjs`. The [test fixture](../../../tests/unit/replay.test.ts) deliberately uses B as both an order ID and a customer ID. Looking up B returns position 1. Listing B returns positions 0 and 2. Cancelling A twice yields cancelled then already_cancelled. Repeating the run starts from the original orders.
+
+Call simulate in [the internal module](../../../src/eval/replay.ts) with the explicit kind (catalog or snapshot) followed by three JSON strings for the source, task and trace. See [input validation](../../../src/eval/inputs.ts).
+
+- A task contains taskVersion 1, taskId, positive integer revision, prompt and orders. Each order contains a unique orderId, customerId and status (open or cancelled). IDs are nonblank strings compared exactly.
+- A recording contains traceVersion 1, taskId, revision, taskHash, catalogHash, actions and final. Compute each hash as lowercase SHA-256 of UTF-8 JSON.stringify on the parsed task or catalog, preserving member order. Each action supplies only tool and arguments. The final response has kind status with orderId and status, cancelled with orderId, clarify with field order_id, or refuse alone.
+- Catalog membership is required. Schemas and descriptions are inert. The two single-order operations require only order_id and listing requires only customer_id. A missing customer yields an empty list. Unknown tools, malformed arguments and absent orders yield unknown_tool, invalid_arguments and not_found respectively.
+- The internal result includes simulatorVersion 1, simulated true, both hashes, ordered steps and final state in task order. Each step reports a zero-based step number, code and observations containing only a zero-based order index and status. Invalid input and oversized results throw without returning a partial run. No outcome establishes task success.
 
 ## 6B · Independent grading
 
@@ -60,4 +71,4 @@ A second contributor must add a case using data alone with an existing operation
 - Deliberately accept a wrong ID, trust a recorded result, skip a repeated write, reuse state and accept a false claim in separate copies. Require the matching control to fail and pass after restoration. Challenge exact reviewed commits independently before each PR. Apply the [verification policy](../../VERIFICATION.md).
 - The [earlier roadmap](../../../docs/assessment/ROADMAP.md) included an optional model adapter. Recommend deferring it to the [controlled pilot](../../experiments/protocol.md) in v0.7.0. It adds provider data transfer, cost and variability without helping verify a fixed recording. Keep the recording format provider-neutral. No paid runs or claims about description effectiveness.
 - Roll back by stopping replay and retaining the original task and trace. v0.5.0 still supports the ordinary validation paths. Never interpret an evaluation result as admission authority.
-- Next decision is approval of 6A's data boundary, operation set and limits. Revisit the public CLI and library contract before 6C. [Proposed flow](../../../docs/concepts/README.md#offline-task-replay-proposed).
+- Next decision is merge approval for 6A after independent review and CI. Freeze expected outcomes before 6B. Revisit the public CLI and library contract before 6C. [Proposed flow](../../../docs/concepts/README.md#offline-task-replay-proposed).

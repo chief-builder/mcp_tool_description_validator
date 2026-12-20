@@ -172,7 +172,7 @@
     "expected": "Replay recorded actions against fresh local state without invoking external tools.",
     "reference": "workflow/tasks/offline-replay/README.md",
     "method": "Check reset, identity mismatch, boundary limits, forged results and zero external calls.",
-    "status": "planned"
+    "status": "candidate"
   },
   {
     "id": "EVAL-03",

@@ -33,7 +33,7 @@ See the [release record](releases/0.3.0/release-record.md) and [GitHub release](
 
 ## 0.6.0 · Offline task replay and deterministic graders
 
-[Proposed scope and acceptance cases](tasks/offline-replay/README.md) · Planning started December 19, 2026. Approval pending.
+[Proposed scope and acceptance cases](tasks/offline-replay/README.md) · Planning started December 19, 2026. 6A authorized December 20 and in review. 6B and 6C remain proposed.
 
 - 6A · Versioned tasks, recorded actions and an isolated order simulator.
 - 6B · Independent checks for choices, arguments, extra calls, duplicate writes, state and unsupported claims.
