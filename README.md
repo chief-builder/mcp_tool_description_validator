@@ -533,6 +533,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute and
 
 ## Project status and limitations
 
+The [Phase 6A candidate](workflow/tasks/offline-replay/README.md) simulates recorded
+order operations offline in the source tree. Grading and a public replay command
+remain planned. The published package has no replay entry point.
+
 Version 0.5.0 is pre-1.0. See the [migration guide](docs/RELEASE-0.5.0.md) and
 [change history](CHANGELOG.md).
 

@@ -395,6 +395,14 @@ try {
       detected: failed.includes(expected) && (!guard || failed.length === 1),
     });
   }
+  const replay = spawnSync(
+    process.execPath,
+    ['--import', 'tsx', 'verification/replay-mutations.mjs'],
+    { encoding: 'utf8', timeout: 60000 }
+  );
+  if (replay.error || replay.status !== 0)
+    throw replay.error ?? new Error(replay.stderr || 'Replay controls failed');
+  rows.push(...JSON.parse(replay.stdout));
   console.log(JSON.stringify(rows, null, 2));
   if (rows.some((r) => !r.detected)) process.exitCode = 1;
 } finally {
